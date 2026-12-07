@@ -2,6 +2,7 @@
   "name": "@wixet/auth",
   "version": "0.1.0",
   "description": "Provider-agnostic Angular session: state in signals, access token for the API and adapters (Better Auth)",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "peerDependencies": {

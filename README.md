@@ -62,3 +62,7 @@ Until they are published, the libraries are consumed as tarballs: `pnpm build:li
 ## Status
 
 Version 0.1.0, unpublished. See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE). Each library ships a copy of it in its package.

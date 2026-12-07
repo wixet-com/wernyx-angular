@@ -39,8 +39,9 @@ pnpm check          # types, generated client, API coverage, tests, builds, pack
 | `pnpm api:coverage` | Fails if an operation of `openapi.json` is not used by the example app. |
 | `pnpm api:outdated` | Fails if `openapi.json` differs from the API's contract (same source as `api:pull`). |
 | `pnpm build:libs` | Builds the three libraries into `dist/`. |
-| `pnpm test` / `pnpm typecheck` | Vitest for each project / `tsc` for specs, Storybook and the example. |
+| `pnpm test` / `pnpm typecheck` | Vitest for each project / `tsc` for specs, Storybook, the example and `e2e/`. |
 | `pnpm authorship` | Checks the authorship policy on every commit of the branch. |
+| `pnpm e2e` | Playwright suite (`e2e/`) against the real API and Better Auth; needs `DATABASE_URL` ([docs/development.md](docs/development.md#end-to-end-tests)). `pnpm e2e:install` downloads its Chromium once. |
 
 ## Documentation
 

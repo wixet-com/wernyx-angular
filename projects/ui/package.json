@@ -1,0 +1,29 @@
+{
+  "name": "@wixet/ui",
+  "version": "0.1.0",
+  "description": "Angular components (signals, Tailwind, WCAG AA): forms, dialogs, tables, charts, i18n and themes",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./styles/*": "./styles/*"
+  },
+  "peerDependencies": {
+    "@angular/aria": ">=22.2.0 <23",
+    "@angular/cdk": ">=22.2.0 <23",
+    "@angular/common": ">=22.2.0 <23",
+    "@angular/core": ">=22.2.0 <23",
+    "@angular/forms": ">=22.2.0 <23",
+    "@angular/router": ">=22.2.0 <23",
+    "@tanstack/angular-table": "^9.2.6",
+    "echarts": "^6.1.0",
+    "rxjs": "^7.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/angular-table": { "optional": true },
+    "echarts": { "optional": true }
+  },
+  "dependencies": {
+    "lucide": "1.49.0",
+    "tslib": "2.8.1"
+  }
+}

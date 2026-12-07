@@ -1,0 +1,399 @@
+<!-- Bar: all filters, sorting (phone) and visible columns -->
+@if (
+  filterableColumns().length ||
+  (mobile() && sortOptions().length) ||
+  (!mobile() && hideableColumns().length > 1)
+) {
+  <div class="mb-3 flex flex-wrap items-center gap-2">
+    @if (filterableColumns().length) {
+      <button
+        wxButton
+        type="button"
+        appearance="secondary"
+        size="s"
+        aria-haspopup="dialog"
+        [iconStart]="icons.filters"
+        (click)="openAllFilters($event.currentTarget)"
+      >
+        {{ 'ui.table.filters' | t: { count: activeFilterCount() } }}
+      </button>
+    }
+    @if (mobile() && sortOptions().length) {
+      <select
+        wxNativeSelect
+        class="h-8! min-w-0 flex-1"
+        [attr.aria-label]="'ui.table.sortBy' | t"
+        (change)="sortFromSelect($event)"
+      >
+        <option value="" [selected]="!sortKey()">{{ 'ui.table.sortNone' | t }}</option>
+        @for (option of sortOptions(); track option.value) {
+          <option [value]="option.value" [selected]="option.value === sortKey()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    }
+    @if (!mobile() && hideableColumns().length > 1) {
+      <button
+        wxButton
+        type="button"
+        appearance="ghost"
+        size="s"
+        class="ms-auto"
+        aria-haspopup="dialog"
+        [iconStart]="icons.columns"
+        (click)="openColumns($event.currentTarget)"
+      >
+        {{ 'ui.table.columns' | t }}
+      </button>
+    }
+  </div>
+}
+
+<!-- Active filters: the text opens its filter; the × removes it -->
+@if (chips().length) {
+  <div class="mb-3 flex flex-wrap items-center gap-1.5">
+    <ul
+      class="m-0 flex list-none flex-wrap gap-1.5 p-0"
+      [attr.aria-label]="'ui.table.activeFilters' | t"
+    >
+      @for (chip of chips(); track chip.id) {
+        <li
+          class="inline-flex max-w-full items-center rounded-md border border-border bg-surface-muted text-xs"
+        >
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            class="min-w-0 cursor-pointer truncate rounded-s-md py-1 ps-2 pe-1 text-start outline-none hover:text-heading focus-visible:ring-3 focus-visible:ring-focus/40"
+            (click)="openFilter(chip.column, $event.currentTarget)"
+          >
+            <span class="text-fg-muted">{{ chip.label }}:</span>
+            <span class="font-medium text-fg">{{ chip.text }}</span>
+          </button>
+          <button
+            type="button"
+            class="grid size-7 shrink-0 cursor-pointer place-items-center rounded-e-md text-fg-muted outline-none hover:text-fg focus-visible:ring-3 focus-visible:ring-focus/40"
+            [attr.aria-label]="'ui.table.removeFilter' | t: { filter: chip.full }"
+            (click)="removeFilter(chip.id)"
+          >
+            <svg wxIcon="x" class="size-3.5" aria-hidden="true"></svg>
+          </button>
+        </li>
+      }
+    </ul>
+    <button wxButton type="button" appearance="ghost" size="s" (click)="table().clearFilters()">
+      {{ 'ui.table.clearFilters' | t }}
+    </button>
+  </div>
+}
+
+<!-- Selection: how many and the bulk actions -->
+@if (selectedCount()) {
+  <div
+    class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-primary/30 bg-primary-soft px-3 py-2 text-sm text-fg"
+  >
+    <span class="font-semibold">{{ 'ui.table.selected' | t: { count: selectedCount() } }}</span>
+    <ng-content select="[wxTableActions]" />
+    <button
+      wxButton
+      type="button"
+      appearance="ghost"
+      size="s"
+      class="ms-auto"
+      (click)="table().clearSelection()"
+    >
+      {{ 'ui.table.clearSelection' | t }}
+    </button>
+  </div>
+}
+
+<p class="sr-only" role="status">{{ resultsText() }}</p>
+
+@if (error()) {
+  <wx-notification tone="danger" [heading]="'ui.table.error' | t">
+    <button
+      wxButton
+      type="button"
+      appearance="secondary"
+      size="s"
+      class="mt-2"
+      (click)="retry.emit()"
+    >
+      {{ 'ui.table.retry' | t }}
+    </button>
+  </wx-notification>
+} @else if (!loading() && !rows().length) {
+  @if (table().hasFilters()) {
+    <wx-empty-state [heading]="'ui.table.emptyFiltered' | t" [icon]="icons.noResults">
+      <button wxButton type="button" appearance="secondary" (click)="table().clearFilters()">
+        {{ 'ui.table.clearFilters' | t }}
+      </button>
+    </wx-empty-state>
+  } @else {
+    <wx-empty-state
+      [heading]="emptyHeading() ?? ('ui.table.empty' | t)"
+      [description]="emptyDescription()"
+      [icon]="icons.empty"
+    >
+      <ng-content select="[wxTableEmpty]" />
+    </wx-empty-state>
+  }
+} @else if (mobile()) {
+  <!-- PHONE: one card per row (label → value) -->
+  <ul
+    class="m-0 grid list-none gap-2 p-0 transition-opacity"
+    [class.opacity-60]="loading() && rows().length"
+    [attr.aria-label]="label()"
+    [attr.aria-busy]="loading() || null"
+  >
+    @if (loading() && !rows().length) {
+      @for (index of skeletonRows.slice(0, 3); track index) {
+        <li class="rounded-card border border-border bg-surface p-3">
+          <wx-skeleton class="h-4 w-2/3" />
+          <wx-skeleton class="mt-3 h-3 w-full" />
+          <wx-skeleton class="mt-2 h-3 w-4/5" />
+        </li>
+      }
+    }
+    @for (row of rows(); track row.id) {
+      @let cells = row.getVisibleCells();
+      <li
+        class="rounded-card border bg-surface p-3"
+        [class.border-primary]="row.getIsSelected()"
+        [class.border-border]="!row.getIsSelected()"
+      >
+        <div class="flex items-start gap-3">
+          @if (table().selectable) {
+            <input
+              type="checkbox"
+              class="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
+              [checked]="row.getIsSelected()"
+              [attr.aria-label]="'ui.table.selectRow' | t: { name: rowName(cells, row.id) }"
+              (click)="row.getToggleSelectedHandler()($event)"
+            />
+          }
+          <div class="min-w-0 flex-1">
+            @if (titleCell(cells); as cell) {
+              <p class="m-0 mb-2 break-words font-semibold text-heading">
+                <ng-container
+                  [ngTemplateOutlet]="cellContent"
+                  [ngTemplateOutletContext]="{ $implicit: cell }"
+                />
+              </p>
+            }
+            <dl class="m-0 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+              @for (cell of cardCells(cells); track cell.id) {
+                <dt class="text-fg-muted">{{ labelOf(cell.column) }}</dt>
+                <dd class="m-0 min-w-0 break-words text-end">
+                  <ng-container
+                    [ngTemplateOutlet]="cellContent"
+                    [ngTemplateOutletContext]="{ $implicit: cell }"
+                  />
+                </dd>
+              }
+            </dl>
+          </div>
+        </div>
+      </li>
+    }
+  </ul>
+} @else {
+  <!-- DESKTOP: table -->
+  <div
+    wxTableContainer
+    class="transition-opacity"
+    [class.opacity-60]="loading() && rows().length"
+    [attr.aria-busy]="loading() || null"
+  >
+    <table wxTable [attr.aria-label]="label()">
+      <thead>
+        <tr>
+          @if (table().selectable) {
+            <th class="w-10">
+              <input
+                type="checkbox"
+                class="size-4 cursor-pointer align-middle accent-primary"
+                [checked]="allPageSelected()"
+                [indeterminate]="somePageSelected() && !allPageSelected()"
+                [attr.aria-label]="'ui.table.selectAll' | t"
+                (change)="toggleAllPage($event)"
+              />
+            </th>
+          }
+          @for (header of headers(); track header.id) {
+            @let column = header.column;
+            <th [attr.aria-sort]="ariaSort(column)" [class.wx-num]="isEnd(column)">
+              <div class="flex items-center gap-1" [class.justify-end]="isEnd(column)">
+                @if (column.getCanSort()) {
+                  <button
+                    type="button"
+                    class="-mx-1.5 inline-flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 font-semibold outline-none transition-colors hover:text-fg focus-visible:ring-3 focus-visible:ring-focus/30"
+                    [class.text-fg]="column.getIsSorted()"
+                    (click)="toggleSort(column, $event)"
+                  >
+                    <ng-container *flexRenderHeader="header; let text">{{ text }}</ng-container>
+                    <svg [wxIcon]="sortIcon(column)" class="size-3.5" aria-hidden="true"></svg>
+                    @if (sortPosition(column); as position) {
+                      <span class="text-[0.625rem] tabular-nums">{{ position }}</span>
+                    }
+                  </button>
+                } @else {
+                  <ng-container *flexRenderHeader="header; let text">{{ text }}</ng-container>
+                }
+                @if (hasFilter(column)) {
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    class="grid size-6 cursor-pointer place-items-center rounded-md outline-none transition-colors hover:bg-surface-muted hover:text-fg focus-visible:ring-3 focus-visible:ring-focus/30"
+                    [class.text-primary]="column.getIsFiltered()"
+                    [attr.aria-label]="'ui.table.filterBy' | t: { column: labelOf(column) }"
+                    (click)="openFilter(column, $event.currentTarget)"
+                  >
+                    <svg
+                      [wxIcon]="column.getIsFiltered() ? icons.filterActive : icons.filter"
+                      class="size-3.5"
+                      aria-hidden="true"
+                    ></svg>
+                  </button>
+                }
+              </div>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading() && !rows().length) {
+          @for (index of skeletonRows; track index) {
+            <tr>
+              @if (table().selectable) {
+                <td></td>
+              }
+              @for (header of headers(); track header.id) {
+                <td><wx-skeleton class="h-4 w-full max-w-40" /></td>
+              }
+            </tr>
+          }
+        }
+        @for (row of rows(); track row.id) {
+          @let cells = row.getVisibleCells();
+          <tr [class.bg-primary-soft]="row.getIsSelected()">
+            @if (table().selectable) {
+              <td>
+                <input
+                  type="checkbox"
+                  class="size-4 cursor-pointer align-middle accent-primary"
+                  [checked]="row.getIsSelected()"
+                  [attr.aria-label]="'ui.table.selectRow' | t: { name: rowName(cells, row.id) }"
+                  (click)="row.getToggleSelectedHandler()($event)"
+                />
+              </td>
+            }
+            @for (cell of cells; track cell.id) {
+              <td [class.wx-num]="isEnd(cell.column)">
+                <ng-container
+                  [ngTemplateOutlet]="cellContent"
+                  [ngTemplateOutletContext]="{ $implicit: cell }"
+                />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+<!-- Pagination -->
+@if (!error() && showPager()) {
+  <nav
+    class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm"
+    [attr.aria-label]="'ui.table.pagination' | t"
+  >
+    <p class="m-0 tabular-nums text-fg-muted">{{ rangeText() }}</p>
+    <div class="flex items-center gap-1">
+      @if (table().paging === 'pages' && !mobile()) {
+        <label class="me-3 flex items-center gap-2 whitespace-nowrap text-fg-muted">
+          {{ 'ui.table.rowsPerPage' | t }}
+          <select wxNativeSelect class="h-8! w-20!" (change)="setPageSize($event)">
+            @for (size of table().pageSizes; track size) {
+              <option [value]="size" [selected]="size === table().pagination().pageSize">
+                {{ size }}
+              </option>
+            }
+          </select>
+        </label>
+        <button
+          wxButton
+          type="button"
+          appearance="ghost"
+          size="s"
+          [iconStart]="icons.first"
+          [attr.aria-label]="'ui.table.firstPage' | t"
+          [disabled]="!table().canPreviousPage()"
+          (click)="tt().firstPage()"
+        ></button>
+      }
+      <button
+        wxButton
+        type="button"
+        appearance="ghost"
+        size="s"
+        [iconStart]="icons.previous"
+        [attr.aria-label]="'ui.table.previousPage' | t"
+        [disabled]="!table().canPreviousPage()"
+        (click)="table().previousPage()"
+      ></button>
+      <span class="px-1 tabular-nums">{{ pageText() }}</span>
+      <button
+        wxButton
+        type="button"
+        appearance="ghost"
+        size="s"
+        [iconStart]="icons.next"
+        [attr.aria-label]="'ui.table.nextPage' | t"
+        [disabled]="!table().canNextPage()"
+        (click)="table().nextPage()"
+      ></button>
+      @if (table().paging === 'pages' && !mobile()) {
+        <button
+          wxButton
+          type="button"
+          appearance="ghost"
+          size="s"
+          [iconStart]="icons.last"
+          [attr.aria-label]="'ui.table.lastPage' | t"
+          [disabled]="!table().canNextPage()"
+          (click)="tt().lastPage()"
+        ></button>
+      }
+    </div>
+  </nav>
+}
+
+@if (!error() && table().paging === 'none' && hasMore()) {
+  <div class="mt-3 flex justify-center">
+    <button
+      wxButton
+      type="button"
+      appearance="secondary"
+      [loading]="loadingMore()"
+      (click)="loadMore.emit()"
+    >
+      {{ 'ui.loadMore' | t }}
+    </button>
+  </div>
+}
+
+<!-- Cell content: wxCell template, meta format, or whatever the column says -->
+<ng-template #cellContent let-cell>
+  @if (templateFor(cell.column.id); as template) {
+    <ng-container
+      [ngTemplateOutlet]="template"
+      [ngTemplateOutletContext]="{ $implicit: cell.row.original, value: cell.getValue() }"
+    />
+  } @else if (cell.column.columnDef.meta?.format) {
+    {{ formatted(cell) }}
+  } @else {
+    <ng-container *flexRenderCell="cell; let value">{{ value }}</ng-container>
+  }
+</ng-template>

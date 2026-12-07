@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "bundler"
+  },
+  "include": ["../src/**/*.ts", "../chart/**/*.ts", "../data-table/**/*.ts", "./*.ts"],
+  "exclude": ["../**/*.spec.ts"],
+  "files": ["./typings.d.ts"]
+}

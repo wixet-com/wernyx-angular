@@ -1,0 +1,193 @@
+/*
+ * @wixet/ui STYLES
+ *
+ * The app imports them after Tailwind, in its styles.css:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@wixet/ui/styles/ui.css';
+ *
+ * Includes the themes (light and dark, via data-theme on <html>), the bridge between
+ * tokens and Tailwind utilities, the base and the CSS that does not fit in utilities.
+ */
+
+/* Minimal CDK Overlay styles: without them a Dialog renders at the end of the page, with no backdrop. */
+@import '@angular/cdk/overlay-prebuilt.css';
+@import './themes.css';
+
+/* Tailwind does not scan node_modules: make it also generate the classes of the library templates. */
+@source '../fesm2022';
+
+/*
+ * BRIDGE BETWEEN TOKENS AND TAILWIND
+ *
+ * Each --color-X here creates utilities such as bg-X, text-X, border-X…
+ * `inline` makes the utility point to the variable (var(--ui-…)) instead of
+ * copying its value. So, when data-theme changes on <html>, everything changes
+ * instantly without recompiling CSS.
+ */
+@theme inline {
+  /* A single family, like Taiga UI. font-display is kept as an alias for
+     headings (same typeface, different weight/tracking) */
+  --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --font-display: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--ui-background);
+  --color-surface: var(--ui-surface);
+  --color-surface-solid: var(--ui-surface-solid);
+  --color-surface-muted: var(--ui-surface-muted);
+  --color-border: var(--ui-border);
+  --color-border-strong: var(--ui-border-strong);
+
+  --color-fg: var(--ui-fg);
+  --color-fg-muted: var(--ui-fg-muted);
+  --color-heading: var(--ui-heading);
+
+  --color-primary: var(--ui-primary);
+  --color-primary-hover: var(--ui-primary-hover);
+  --color-primary-fg: var(--ui-primary-fg);
+  --color-primary-soft: var(--ui-primary-soft);
+  --color-primary-soft-hover: var(--ui-primary-soft-hover);
+  --color-brand: var(--ui-brand);
+  --color-brand-soft: var(--ui-brand-soft);
+
+  --color-info: var(--ui-info);
+  --color-info-soft: var(--ui-info-soft);
+  --color-success: var(--ui-success);
+  --color-success-soft: var(--ui-success-soft);
+  --color-warning: var(--ui-warning);
+  --color-warning-soft: var(--ui-warning-soft);
+  --color-danger: var(--ui-danger);
+  --color-danger-soft: var(--ui-danger-soft);
+  --color-danger-fg: var(--ui-danger-fg);
+
+  --color-focus: var(--ui-focus);
+
+  /* Chart series: color swatches in custom legends (bg-chart-1…) */
+  --color-chart-1: var(--ui-chart-1);
+  --color-chart-2: var(--ui-chart-2);
+  --color-chart-3: var(--ui-chart-3);
+  --color-chart-4: var(--ui-chart-4);
+  --color-chart-5: var(--ui-chart-5);
+  --color-chart-6: var(--ui-chart-6);
+  --color-chart-7: var(--ui-chart-7);
+  --color-chart-8: var(--ui-chart-8);
+
+  --color-topbar: var(--ui-topbar);
+  --color-topbar-fg: var(--ui-topbar-fg);
+  --color-topbar-muted: var(--ui-topbar-muted);
+  --color-topbar-hover: var(--ui-topbar-hover);
+  --color-topbar-border: var(--ui-topbar-border);
+
+  /* Generates rounded-control and rounded-card */
+  --radius-control: var(--ui-radius-control);
+  --radius-card: var(--ui-radius-card);
+
+  /* Generates shadow-card, shadow-soft and shadow-popup */
+  --shadow-card: var(--ui-shadow-card);
+  --shadow-soft: var(--ui-shadow-soft);
+  --shadow-popup: var(--ui-shadow-popup);
+}
+
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--ui-background);
+    color: var(--ui-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--ui-heading);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background: var(--ui-brand-soft);
+  }
+}
+
+/* CDK dialog backdrop: a cool, muted tint instead of the default black */
+.cdk-overlay-dark-backdrop {
+  background: rgb(13 30 36 / 0.4);
+}
+
+/* The search palette (⌘K) opens at the top, not centered, as in cloud consoles */
+.cdk-global-overlay-wrapper:has(> .wx-palette-panel) {
+  align-items: flex-start !important;
+  padding-top: 12vh;
+}
+
+/* Side panel (src/lib/drawer): width by size, full width on phones, slides in */
+.wx-drawer-m {
+  width: min(28rem, 100vw);
+}
+.wx-drawer-l {
+  width: min(40rem, 100vw);
+}
+.wx-drawer-panel {
+  animation: wx-drawer-in 200ms ease-out;
+}
+@keyframes wx-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-drawer-panel {
+    animation: none;
+  }
+}
+
+/*
+ * SKELETON (see src/lib/skeleton): a shimmer that sweeps the placeholder from left
+ * to right. With "reduce motion" the block stays still.
+ */
+@keyframes wx-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.wx-shimmer {
+  background-color: var(--ui-surface-muted);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ui-surface-solid) 70%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: wx-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wx-shimmer {
+    animation: none;
+    background-image: none;
+  }
+}
+
+/* [wxSkeleton] over real content: keeps the shape, hides what is inside */
+.wx-skeleton-active {
+  color: transparent !important;
+  border-radius: 0.375rem;
+  user-select: none;
+  pointer-events: none;
+}
+.wx-skeleton-active * {
+  visibility: hidden;
+}
+/* Sample text (when the element has no content yet to give it size) */
+.wx-skeleton-active[data-wx-skeleton]:empty::before {
+  content: attr(data-wx-skeleton);
+}

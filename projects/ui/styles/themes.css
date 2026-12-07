@@ -1,0 +1,151 @@
+/*
+ * THEMES
+ *
+ * Two levels of variables:
+ *
+ *  1. Palette (--wx-*): the "real" colors of wixet.com. Not used in
+ *     components; only in here (and in wx-logo and wx-auth-layout, the same in
+ *     every theme). An app with another brand redefines this palette.
+ *  2. Semantic tokens (--ui-*): describe WHAT a color is for
+ *     ("background", "secondary text", "primary"…), not WHAT it looks like.
+ *
+ * Components only know the --ui-* tokens (through Tailwind: bg-surface,
+ * text-fg…). That is why creating a new theme is as simple as adding another
+ * [data-theme="…"] block that reassigns those --ui-*: no component changes.
+ *
+ * Visual language (inspired by Taiga UI): layered opaque surfaces
+ * (canvas → surface → raised surface), thin borders, restrained radii,
+ * no shadows on content (only on what floats) and the brand color
+ * reserved for action and the active state.
+ */
+
+:root {
+  /* ---------- 1 · wixet.com palette ---------- */
+  --wx-cloud: #f5fbff;
+  --wx-sky-100: #e0f2fe;
+  --wx-sky-300: #8bd3f2;
+  --wx-sky-500: #54ace2; /* brand blue */
+  --wx-teal-600: #0a8080;
+  --wx-teal-700: #076f6f; /* accent: primary buttons */
+  --wx-teal-800: #075c66;
+  --wx-teal-900: #064950;
+  --wx-mint: #79f2c0; /* the terminal's green dot */
+
+  /* ---------- 2 · Light theme (default) ---------- */
+  color-scheme: light;
+
+  /* Layers: the canvas is a very cool gray (derived from --wx-cloud) so that
+     white surfaces stand apart without needing a shadow. */
+  --ui-background: #f3f6f8;
+  --ui-surface: #ffffff;
+  --ui-surface-solid: #ffffff; /* what floats on top (menus, dialogs) */
+  --ui-surface-muted: #eef2f5; /* neutral hover, tab tracks, filled areas */
+  --ui-border: #e2e8ed;
+  --ui-border-strong: #c9d4dc;
+
+  --ui-fg: #2b3a42;
+  --ui-fg-muted: #5b6a74; /* ≥4.5:1 on white and on surface-muted */
+  --ui-heading: #10262c;
+
+  --ui-primary: var(--wx-teal-700);
+  --ui-primary-hover: var(--wx-teal-800);
+  --ui-primary-fg: #ffffff;
+  /* "Flat": background tinted with the primary, for secondary buttons and the active menu item */
+  --ui-primary-soft: rgb(7 111 111 / 0.08);
+  --ui-primary-soft-hover: rgb(7 111 111 / 0.14);
+  --ui-brand: var(--wx-sky-500);
+  --ui-brand-soft: var(--wx-sky-100);
+
+  /* States: the base color is already readable as text on white;
+     "-soft" is the soft background of badges and notices. */
+  --ui-info: #1d6fa5;
+  --ui-info-soft: #e6f3fc;
+  --ui-success: #166534; /* on --ui-success-soft: 6.3:1 (with #15803d it did not reach 4.5:1) */
+  --ui-success-soft: #e5f6ea;
+  --ui-warning: #b45309;
+  --ui-warning-soft: #fdf3dc;
+  --ui-danger: #c62828;
+  --ui-danger-soft: #fdecec;
+  --ui-danger-fg: #ffffff; /* text ON a danger background (destructive button) */
+
+  --ui-focus: var(--wx-sky-500);
+
+  /* Chart series (wx-chart), in this order. Distinguishable from each other and
+     with ≥3:1 on the surface (WCAG 1.4.11, graphical objects). The first one is
+     the brand. The legend and the tooltip show the name: color never stands alone. */
+  --ui-chart-1: var(--wx-teal-600);
+  --ui-chart-2: #2f86c4;
+  --ui-chart-3: #b7791f;
+  --ui-chart-4: #7c5cc4;
+  --ui-chart-5: #c2416c;
+  --ui-chart-6: #3b8a52;
+  --ui-chart-7: #c4612a;
+  --ui-chart-8: #5f6f7d;
+
+  /* Shapes: restrained radii, like Taiga */
+  --ui-radius-control: 0.625rem;
+  --ui-radius-card: 1rem;
+
+  /* Content has no shadow: it is separated by color and border.
+     card = elevation on hover; popup = menus, dropdowns and dialogs. */
+  --ui-shadow-card: 0 1px 2px rgb(16 38 44 / 0.04);
+  --ui-shadow-soft: 0 6px 20px rgb(16 38 44 / 0.08);
+  --ui-shadow-popup: 0 12px 32px rgb(16 38 44 / 0.12), 0 2px 6px rgb(16 38 44 / 0.06);
+
+  /* Console top bar: dark in both themes (like cloud consoles).
+     Only the layout uses it. */
+  --ui-topbar: #0c1d21;
+  --ui-topbar-fg: #e6f1f3;
+  --ui-topbar-muted: #a9bec4;
+  --ui-topbar-hover: rgb(255 255 255 / 0.08);
+  --ui-topbar-border: rgb(255 255 255 / 0.1);
+}
+
+/* ---------- Dark theme ----------
+ * Only reassigns tokens. Same brand, at night: the teal lightens toward mint
+ * because the dark teal would have no contrast on a dark background. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ui-background: #0d1316;
+  --ui-surface: #141c20;
+  --ui-surface-solid: #1a2328;
+  --ui-surface-muted: #1d272c;
+  --ui-border: rgb(255 255 255 / 0.08);
+  --ui-border-strong: rgb(255 255 255 / 0.16);
+
+  --ui-fg: #d4dee2;
+  --ui-fg-muted: #8a9aa1;
+  --ui-heading: #f1f6f8;
+
+  --ui-primary: var(--wx-mint);
+  --ui-primary-hover: #a2f5d3;
+  --ui-primary-fg: #06231d;
+  --ui-primary-soft: rgb(121 242 192 / 0.1);
+  --ui-primary-soft-hover: rgb(121 242 192 / 0.16);
+  --ui-brand: var(--wx-sky-300);
+  --ui-brand-soft: rgb(84 172 226 / 0.16);
+
+  --ui-info: #8bd3f2;
+  --ui-info-soft: rgb(84 172 226 / 0.14);
+  --ui-success: #6ee7a0;
+  --ui-success-soft: rgb(110 231 160 / 0.12);
+  --ui-warning: #fcd34d;
+  --ui-warning-soft: rgb(252 211 77 / 0.12);
+  --ui-danger: #fca5a5;
+  --ui-danger-soft: rgb(252 165 165 / 0.12);
+  --ui-danger-fg: #450a0a; /* in dark mode the red is light: the text on top must be dark */
+
+  --ui-chart-1: #4fd1c5;
+  --ui-chart-2: var(--wx-sky-300);
+  --ui-chart-3: #fcd34d;
+  --ui-chart-4: #b9a3f5;
+  --ui-chart-5: #f48fb1;
+  --ui-chart-6: #86e0a0;
+  --ui-chart-7: #fdba74;
+  --ui-chart-8: #a3b1c2;
+
+  --ui-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --ui-shadow-soft: 0 6px 20px rgb(0 0 0 / 0.35);
+  --ui-shadow-popup: 0 12px 32px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+}

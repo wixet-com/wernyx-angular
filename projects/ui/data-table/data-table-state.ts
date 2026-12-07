@@ -1,0 +1,546 @@
+import {
+  computed,
+  effect,
+  inject,
+  isSignal,
+  linkedSignal,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  columnFacetingFeature,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createColumnHelper,
+  createFacetedRowModel,
+  createFacetedUniqueValues,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  functionalUpdate,
+  injectTable,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  type AngularTable,
+  type Column,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type ColumnVisibilityState,
+  type PaginationState,
+  type RowSelectionState,
+  type SortingState,
+  type Updater,
+  type RowData,
+} from '@tanstack/angular-table';
+import {
+  FILTER_FN_BY_TYPE,
+  WX_FILTER_FNS,
+  isEmptyFilterValue,
+  textFitsLength,
+  type WxColumnFilter,
+  type WxFilterType,
+} from './data-table-filters';
+import { paramsToState, stateToParams, type WxUrlState } from './data-table-url';
+
+/** What each column can declare in `meta` (typed by the `columnMeta` slot). */
+export interface WxColumnMeta {
+  /** Column name in chips, cards and menus. Defaults to `header` if it is text. */
+  readonly label?: string;
+  /** Filter type (see data-table-filters.ts). Without it, the column is not filterable. */
+  readonly filter?: WxColumnFilter;
+  /** 'end' for numbers and amounts (right-aligned, tabular figures). */
+  readonly align?: 'start' | 'end';
+  /** Cell format when there is neither `cell` nor a wxCell template. */
+  readonly format?: 'date' | 'datetime' | 'number';
+  /** In cards (phone): 'title' = card heading; 'hidden' = not shown. */
+  readonly mobile?: 'title' | 'hidden';
+}
+
+export const WX_TABLE_FEATURES = tableFeatures({
+  columnFilteringFeature,
+  filteredRowModel: createFilteredRowModel(),
+  filterFns: WX_FILTER_FNS,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+  rowSelectionFeature,
+  columnVisibilityFeature,
+  columnFacetingFeature,
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: createFacetedUniqueValues(),
+  columnMeta: {} as WxColumnMeta,
+});
+
+export type WxTableFeatures = typeof WX_TABLE_FEATURES;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type WxColumnDef<T extends RowData> = ColumnDef<WxTableFeatures, T, any>;
+export type WxColumn<T extends RowData> = Column<WxTableFeatures, T, unknown>;
+
+/** Typed helper to define columns: `const col = wxColumns<Video>();` */
+export function wxColumns<T extends RowData>() {
+  return createColumnHelper<WxTableFeatures, T>();
+}
+
+export interface WxDataTableOptions<T extends RowData> {
+  /** Columns. A signal if they depend on the language (`computed(() => [...])`). */
+  readonly columns: readonly WxColumnDef<T>[] | Signal<readonly WxColumnDef<T>[]>;
+  /** Rows: all of them (local) or the page returned by the API (server). */
+  readonly data: () => readonly T[] | undefined;
+  /** Stable id of each row (for selection). Defaults to the index. */
+  readonly getRowId?: (row: T) => string;
+  /** 'local' (default): sorts, filters and paginates in memory. 'server': the API does it. */
+  readonly mode?: 'local' | 'server';
+  /** Capabilities of a server listing (`listContract` from @wixet/api); structural port, no dependency. */
+  readonly listContract?: WxListContract;
+  /** 'pages' (default), 'cursor' (server only: previous/next) or 'none'. */
+  readonly paging?: 'pages' | 'cursor' | 'none';
+  readonly pageSize?: number;
+  readonly pageSizes?: readonly number[];
+  /** server + pages: total rows according to the API. */
+  readonly rowCount?: () => number | undefined;
+  /** server + cursor: cursor of the next page (null/undefined = no more). */
+  readonly nextCursor?: () => string | null | undefined;
+  /** Checkboxes to select rows (and bulk actions). */
+  readonly selectable?: boolean;
+  readonly initialSorting?: SortingState;
+  readonly initialFilters?: ColumnFiltersState;
+  /** Ids of columns hidden at start. */
+  readonly hiddenColumns?: readonly string[];
+  /** Stores sorting, filters and page in the URL. `prefix` if there are several tables on the page. */
+  readonly url?: boolean | { readonly prefix: string };
+}
+
+/** Structural subset of the listing contract that the table needs. */
+export interface WxListContract {
+  readonly paging: 'cursor';
+  readonly sortKeys: readonly string[];
+  /**
+   * Filters the API accepts, by column id: 'boolean', 'contains' (text substring) or
+   * any other value for equality (offered as a list of options). `listContract` from
+   * `@wixet/api` builds it from the schema generated by orval.
+   */
+  readonly filters: Readonly<Record<string, string>>;
+  /** Length bounds of the text filters, by column id (`listContract` reads them from the schema). */
+  readonly filterLengths?: Readonly<Record<string, { readonly min: number; readonly max: number }>>;
+  readonly defaultSort: string;
+  readonly defaultDirection: 'asc' | 'desc';
+  readonly defaultLimit: number;
+  readonly maxLimit: number;
+  isSortKey(key: string): boolean;
+  isLimit(limit: number): boolean;
+}
+
+/** What an API needs in server mode (see "Data table" in docs/ui-components.md). */
+export interface WxTableRequest {
+  readonly sorting: SortingState;
+  /** By column id, shaped by its filter type (data-table-filters.ts). */
+  readonly filters: Readonly<Record<string, unknown>>;
+  readonly pageIndex: number;
+  readonly pageSize: number;
+  /** paging 'cursor': cursor of the requested page (null = the first one). */
+  readonly cursor: string | null;
+}
+
+export interface WxDataTableState<T extends RowData> {
+  readonly table: AngularTable<WxTableFeatures, T>;
+  readonly mode: 'local' | 'server';
+  readonly paging: 'pages' | 'cursor' | 'none';
+  readonly pageSizes: readonly number[];
+  readonly selectable: boolean;
+  readonly sorting: Signal<SortingState>;
+  readonly filters: Signal<ColumnFiltersState>;
+  readonly pagination: Signal<PaginationState>;
+  readonly request: Signal<WxTableRequest>;
+  readonly hasFilters: Signal<boolean>;
+  /** Rows matching the filters (local) or the API total (server + pages). */
+  readonly resultCount: Signal<number | null>;
+  /** Selected ids, including those on pages no longer shown. */
+  readonly selectedIds: Signal<string[]>;
+  readonly canPreviousPage: Signal<boolean>;
+  readonly canNextPage: Signal<boolean>;
+  previousPage(): void;
+  nextPage(): void;
+  setFilter(columnId: string, value: unknown): void;
+  setFilters(filters: ColumnFiltersState): void;
+  clearFilters(): void;
+  clearSelection(): void;
+  /** Filter type of each filterable column, by id. */
+  readonly filterTypes: Signal<ReadonlyMap<string, WxFilterType>>;
+}
+
+/**
+ * Data table on top of TanStack Table, with the state in signals. Called in a field
+ * of the page (like the injectX functions) and rendered with <wx-data-table [table]="…">.
+ *
+ *   // Local: everything in memory
+ *   protected readonly people = injectDataTable({
+ *     columns: PEOPLE_COLUMNS,
+ *     data: () => this.list.people(),
+ *     getRowId: (person) => person.id,
+ *   });
+ *
+ *   // Server: the API sorts, filters and paginates. `request()` goes into the query.
+ *   protected readonly videos = injectDataTable({
+ *     mode: 'server',
+ *     columns: VIDEO_COLUMNS,
+ *     data: () => this.query.data()?.items,
+ *     rowCount: () => this.query.data()?.total,
+ *   });
+ */
+export function injectDataTable<T extends RowData>(
+  options: WxDataTableOptions<T>,
+): WxDataTableState<T> {
+  const mode = options.mode ?? 'local';
+  const server = mode === 'server';
+  const contract = server ? options.listContract : undefined;
+  const paging = options.paging ?? contract?.paging ?? 'pages';
+  if (contract && paging !== 'none' && paging !== contract.paging) {
+    throw new Error('[wx-data-table] listContract: the listing only supports cursor pagination.');
+  }
+  if (paging === 'cursor' && mode === 'local') {
+    throw new Error('[wx-data-table] paging "cursor" only makes sense with mode "server".');
+  }
+  const pageSize = options.pageSize ?? contract?.defaultLimit ?? 25;
+  const requestedPageSizes = options.pageSizes ?? [10, 25, 50, 100];
+  if (contract && (!contract.isLimit(pageSize) || (options.pageSizes && requestedPageSizes.some((size) => !contract.isLimit(size))))) {
+    throw new Error('[wx-data-table] listContract: pageSize and pageSizes must respect the listing limit.');
+  }
+  const pageSizes = contract
+    ? [...new Set([pageSize, ...requestedPageSizes.filter((size) => contract.isLimit(size))])]
+    : requestedPageSizes;
+
+  const columnsSource = options.columns;
+  const columns = computed(() =>
+    withListContract(withFilterFns(isSignal(columnsSource) ? columnsSource() : columnsSource), contract),
+  );
+  const filterTypes = computed(() => {
+    const types = new Map<string, WxFilterType>();
+    for (const column of columns()) {
+      const type = column.meta?.filter?.type;
+      const id = columnId(column);
+      if (type && id) types.set(id, type);
+    }
+    return types as ReadonlyMap<string, WxFilterType>;
+  });
+
+  // ---------- URL ----------
+  const url = options.url ? (options.url === true ? { prefix: '' } : options.url) : null;
+  const router = url ? inject(Router) : null;
+  const route = url ? inject(ActivatedRoute) : null;
+  const fromUrl = (params: Record<string, string | readonly string[] | undefined>) => {
+    const state = paramsToState(params, filterTypes(), url!.prefix, pageSize);
+    return contract
+      ? {
+          ...state,
+          sorting: limitSorting(state.sorting, contract),
+          filters: normalizeContractFilters(state.filters, filterTypes(), contract),
+          pageSize: contract.isLimit(state.pageSize) ? state.pageSize : pageSize,
+        }
+      : state;
+  };
+  const initialUrl = route ? fromUrl(route.snapshot.queryParams) : null;
+  const hasUrlState =
+    !!initialUrl && (initialUrl.sorting.length > 0 || initialUrl.filters.length > 0);
+
+  // ---------- State ----------
+  const sorting = signal<SortingState>(
+    limitSorting(hasUrlState ? initialUrl!.sorting : (options.initialSorting ?? (contract
+      ? [{ id: contract.defaultSort, desc: contract.defaultDirection === 'desc' }]
+      : [])), contract),
+  );
+  const filters = signal<ColumnFiltersState>(
+    normalizeContractFilters(hasUrlState ? initialUrl!.filters : (options.initialFilters ?? []), filterTypes(), contract),
+  );
+  const pagination = signal<PaginationState>({
+    pageIndex: paging === 'cursor' ? 0 : (initialUrl?.pageIndex ?? 0),
+    pageSize: initialUrl?.pageSize ?? pageSize,
+  });
+  const rowSelection = signal<RowSelectionState>({});
+  const columnVisibility = signal<ColumnVisibilityState>(
+    Object.fromEntries((options.hiddenColumns ?? []).map((id) => [id, false])),
+  );
+  /** paging 'cursor': cursor of each visited page (the first one is null). */
+  const cursors = signal<(string | null)[]>([null]);
+
+  const data = computed(() => (options.data() ?? EMPTY) as T[]);
+
+  const resetPage = () => {
+    pagination.update((page) => ({ ...page, pageIndex: 0 }));
+    cursors.set([null]);
+  };
+  const update =
+    <S>(state: { update(fn: (old: S) => S): void }, after?: () => void) =>
+    (updater: Updater<S>) => {
+      state.update((old) => functionalUpdate(updater, old));
+      after?.();
+    };
+
+  const table = injectTable<WxTableFeatures, T>(() => ({
+    features: WX_TABLE_FEATURES,
+    columns: columns() as WxColumnDef<T>[],
+    data: data(),
+    getRowId: options.getRowId,
+    manualSorting: server,
+    manualFiltering: server,
+    manualPagination: server || paging === 'none',
+    rowCount: server && paging === 'pages' ? (options.rowCount?.() ?? 0) : undefined,
+    autoResetPageIndex: false,
+    enableRowSelection: options.selectable ?? false,
+    enableMultiSort: !contract,
+    // First click always ascending (TanStack starts descending for numbers).
+    sortDescFirst: false,
+    state: {
+      sorting: sorting(),
+      columnFilters: filters(),
+      pagination: pagination(),
+      rowSelection: rowSelection(),
+      columnVisibility: columnVisibility(),
+    },
+    onSortingChange: (updater) => {
+      sorting.set(limitSorting(functionalUpdate(updater, sorting()), contract));
+      resetPage();
+    },
+    onColumnFiltersChange: contract
+      ? (updater) => {
+          filters.set(normalizeContractFilters(functionalUpdate(updater, filters()), filterTypes(), contract));
+          resetPage();
+        }
+      : update(filters, resetPage),
+    onPaginationChange: contract
+      ? (updater) => pagination.update((old) => {
+          const next = functionalUpdate(updater, old);
+          return { ...next, pageSize: contract.isLimit(next.pageSize) ? next.pageSize : pageSize };
+        })
+      : update(pagination),
+    onRowSelectionChange: update(rowSelection),
+    onColumnVisibilityChange: update(columnVisibility),
+  }));
+
+  // Local: if the filters leave fewer pages, do not stay on an empty one.
+  if (!server) {
+    effect(() => {
+      const pages = table.getPageCount();
+      const { pageIndex } = pagination();
+      if (pages > 0 && pageIndex >= pages) {
+        untracked(() => pagination.update((page) => ({ ...page, pageIndex: pages - 1 })));
+      }
+    });
+  }
+
+  if (router && route && url) {
+    // State → URL (replacing the history entry: typing a filter does not fill "Back").
+    effect(() => {
+      const state: WxUrlState = {
+        sorting: sorting(),
+        filters: filters(),
+        pageIndex: paging === 'cursor' ? 0 : pagination().pageIndex,
+        pageSize: pagination().pageSize,
+      };
+      const params = stateToParams(state, filterTypes(), url.prefix, pageSize);
+      untracked(() => {
+        const current = route.snapshot.queryParams;
+        const changed = Object.entries(params).some(
+          ([key, value]) => JSON.stringify(current[key] ?? null) !== JSON.stringify(value),
+        );
+        if (changed) {
+          void router.navigate([], {
+            relativeTo: route,
+            queryParams: params,
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+        }
+      });
+    });
+    // URL → state (a link to the same page with other filters, Back/Forward…).
+    effect(() => {
+      const navigation = router.lastSuccessfulNavigation();
+      if (!navigation) return;
+      const next = fromUrl(route.snapshot.queryParams);
+      untracked(() => {
+        if (JSON.stringify(next.sorting) !== JSON.stringify(sorting())) sorting.set(next.sorting);
+        if (JSON.stringify(next.filters) !== JSON.stringify(filters())) filters.set(next.filters);
+        const page = pagination();
+        if (
+          paging !== 'cursor' &&
+          (next.pageIndex !== page.pageIndex || next.pageSize !== page.pageSize)
+        ) {
+          pagination.set({ pageIndex: next.pageIndex, pageSize: next.pageSize });
+        }
+      });
+    });
+  }
+
+  const cursor = computed(() => cursors()[pagination().pageIndex] ?? null);
+  const canNextCursor = computed(() => !!options.nextCursor?.());
+
+  return {
+    table,
+    mode,
+    paging,
+    pageSizes,
+    selectable: options.selectable ?? false,
+    sorting: sorting.asReadonly(),
+    filters: filters.asReadonly(),
+    pagination: pagination.asReadonly(),
+    filterTypes,
+    request: computed(() => ({
+      sorting: limitSorting(sorting(), contract),
+      filters: Object.fromEntries(filters().map((filter) => [filter.id, filter.value])),
+      pageIndex: pagination().pageIndex,
+      pageSize: pagination().pageSize,
+      cursor: paging === 'cursor' ? cursor() : null,
+    })),
+    hasFilters: computed(() => filters().length > 0),
+    resultCount: computed(() => {
+      if (!server) return table.getFilteredRowModel().rows.length;
+      return paging === 'pages' ? (options.rowCount?.() ?? null) : null;
+    }),
+    selectedIds: computed(() =>
+      Object.entries(rowSelection())
+        .filter(([, selected]) => selected)
+        .map(([id]) => id),
+    ),
+    canPreviousPage: computed(() => {
+      pagination();
+      return paging === 'cursor' ? pagination().pageIndex > 0 : table.getCanPreviousPage();
+    }),
+    canNextPage: computed(() => {
+      pagination();
+      data();
+      return paging === 'cursor' ? canNextCursor() : table.getCanNextPage();
+    }),
+    previousPage: () => {
+      if (paging === 'cursor') {
+        pagination.update((page) => ({ ...page, pageIndex: Math.max(0, page.pageIndex - 1) }));
+      } else table.previousPage();
+    },
+    nextPage: () => {
+      if (paging !== 'cursor') return table.nextPage();
+      const next = options.nextCursor?.();
+      if (!next) return;
+      const index = pagination().pageIndex + 1;
+      cursors.update((list) => [...list.slice(0, index), next]);
+      pagination.update((page) => ({ ...page, pageIndex: index }));
+    },
+    setFilter: (id, value) => {
+      const type = filterTypes().get(id);
+      if (!type && contract) return;
+      table.setColumnFilters((old) => {
+        const others = old.filter((filter) => filter.id !== id);
+        return type && isEmptyFilterValue(type, value) ? others : [...others, { id, value }];
+      });
+    },
+    setFilters: (next) => {
+      const types = filterTypes();
+      table.setColumnFilters(
+        next.filter(({ id, value }) => {
+          const type = types.get(id);
+          return type && !isEmptyFilterValue(type, value);
+        }),
+      );
+    },
+    clearFilters: () => table.setColumnFilters([]),
+    clearSelection: () => rowSelection.set({}),
+  };
+}
+
+const EMPTY: readonly never[] = [];
+
+function columnId<T extends RowData>(column: WxColumnDef<T>): string | undefined {
+  const def = column as { id?: string; accessorKey?: string };
+  return def.id ?? def.accessorKey;
+}
+
+/** Each filtered column uses its type's function (unless it brings its own). */
+function withFilterFns<T extends RowData>(columns: readonly WxColumnDef<T>[]): WxColumnDef<T>[] {
+  return columns.map((column) => {
+    const type = column.meta?.filter?.type;
+    const def = column as { filterFn?: unknown; enableColumnFilter?: boolean };
+    if (!type) return { ...column, enableColumnFilter: def.enableColumnFilter ?? false };
+    return def.filterFn ? column : { ...column, filterFn: FILTER_FN_BY_TYPE[type] };
+  });
+}
+
+function withListContract<T extends RowData>(
+  columns: readonly WxColumnDef<T>[],
+  contract: WxListContract | undefined,
+): WxColumnDef<T>[] {
+  if (!contract) return [...columns];
+  return columns.map((column) => {
+    const id = columnId(column);
+    const filterKind = id ? contract.filters[id] : undefined;
+    const type = column.meta?.filter?.type;
+    // 'boolean' → checkbox; 'contains' → text (substring); the rest is equality → list of options.
+    const supportedType = filterKind === 'boolean' ? 'boolean' : filterKind === 'contains' ? 'text' : 'select';
+    // The numeric range editor is not equality. We do not reinterpret its value as an equality filter.
+    const supportsFilter = !!filterKind && filterKind !== 'number' && type === supportedType &&
+      (type !== 'select' || !!column.meta?.filter?.options?.length);
+    const metaWithoutFilter = { ...column.meta };
+    delete metaWithoutFilter.filter;
+    const lengths = id && type === 'text' ? contract.filterLengths?.[id] : undefined;
+    const filter = column.meta?.filter;
+    const meta = !supportsFilter
+      ? column.meta && metaWithoutFilter
+      : lengths && filter
+        ? { ...column.meta, filter: withLengths(filter, lengths) }
+        : undefined;
+    return {
+      ...column,
+      enableSorting: column.enableSorting !== false && !!id && contract.isSortKey(id),
+      enableColumnFilter: column.enableColumnFilter !== false && supportsFilter,
+      ...(meta ? { meta } : {}),
+    };
+  });
+}
+
+/** The stricter of the column's bounds and the API's. */
+function withLengths(filter: WxColumnFilter, lengths: { readonly min: number; readonly max: number }): WxColumnFilter {
+  const minLength = Math.max(filter.minLength ?? 1, lengths.min);
+  const maxLength = Math.min(filter.maxLength ?? Number.POSITIVE_INFINITY, lengths.max);
+  return { ...filter, minLength, ...(Number.isFinite(maxLength) ? { maxLength } : {}) };
+}
+
+function limitSorting(sorting: SortingState, contract: WxListContract | undefined): SortingState {
+  if (!contract) return sorting;
+  const accepted = sorting.find((sort) => contract.isSortKey(sort.id));
+  return accepted ? [accepted] : [];
+}
+
+function normalizeContractFilters(
+  filters: ColumnFiltersState,
+  types: ReadonlyMap<string, WxFilterType>,
+  contract: WxListContract | undefined,
+): ColumnFiltersState {
+  if (!contract) return filters;
+  return filters.filter(({ id, value }) => {
+    const type = types.get(id);
+    if (!type || isEmptyFilterValue(type, value)) return false;
+    if (type === 'boolean') return typeof value === 'boolean';
+    if (typeof value !== 'string') return false;
+    // A term the API would reject (for example, from an edited URL) is dropped, not sent.
+    const lengths = contract.filterLengths?.[id];
+    return !lengths || textFitsLength(value, { minLength: lengths.min, maxLength: lengths.max });
+  });
+}
+
+/** Visible name of a column (meta.label, or the header if it is text, or its id). */
+export function columnLabel<T extends RowData>(column: WxColumn<T>): string {
+  const header = column.columnDef.header;
+  return column.columnDef.meta?.label ?? (typeof header === 'string' ? header : column.id);
+}

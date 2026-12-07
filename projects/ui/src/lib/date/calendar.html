@@ -1,0 +1,73 @@
+<div class="mb-2 flex items-center justify-between gap-2">
+  <button
+    wxButton
+    type="button"
+    appearance="ghost"
+    size="s"
+    [iconStart]="previousIcon"
+    [attr.aria-label]="'ui.date.previousMonth' | t"
+    (click)="moveMonth(-1)"
+  ></button>
+  <h3
+    [id]="labelId"
+    class="m-0 text-sm font-semibold text-heading first-letter:uppercase"
+    aria-live="polite"
+  >
+    {{ monthLabel() }}
+  </h3>
+  <button
+    wxButton
+    type="button"
+    appearance="ghost"
+    size="s"
+    [iconStart]="nextIcon"
+    [attr.aria-label]="'ui.date.nextMonth' | t"
+    (click)="moveMonth(1)"
+  ></button>
+</div>
+
+<table
+  role="grid"
+  class="w-full table-fixed border-collapse"
+  [attr.aria-labelledby]="labelId"
+  (keydown)="moveWithKeyboard($event)"
+>
+  <thead>
+    <tr>
+      @for (weekday of weekdays(); track $index) {
+        <th scope="col" class="h-8 p-0 text-center text-xs font-medium text-fg-muted">
+          <abbr [title]="weekday.long" class="no-underline">{{ weekday.short }}</abbr>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (week of weeks(); track week[0]) {
+      <tr>
+        @for (day of week; track day) {
+          <!-- Continuous background between the start and the end of a range -->
+          <td
+            role="gridcell"
+            class="p-0 py-0.5 text-center"
+            [class.bg-primary-soft]="isBetween(day)"
+            [attr.aria-selected]="isEndpoint(day) || isBetween(day)"
+          >
+            <button
+              type="button"
+              class="mx-auto grid size-10 cursor-pointer place-items-center rounded-control text-sm tabular-nums outline-none transition-colors sm:size-9 focus-visible:ring-3 focus-visible:ring-focus/40 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+              [class]="dayTone(day)"
+              [attr.data-date]="day"
+              [attr.aria-label]="dayLabel(day)"
+              [attr.aria-current]="day === today ? 'date' : null"
+              [tabIndex]="day === active() ? 0 : -1"
+              [disabled]="isDisabled(day)"
+              (click)="pick(day)"
+            >
+              {{ dayNumber(day) }}
+            </button>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

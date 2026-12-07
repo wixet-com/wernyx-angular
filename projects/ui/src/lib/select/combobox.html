@@ -1,0 +1,172 @@
+<!--
+  #box is the Overlay "origin": the panel is placed below it with the same width.
+  The (click) on the box makes the icons open the field too.
+-->
+<div #box [class]="boxClasses()" (click)="toggleFromBox($event)">
+  <ng-content select="[wxPrefix]" />
+
+  <div class="relative flex min-w-0 flex-1 self-stretch">
+    <!--
+      ngCombobox (Angular Aria) on the input:
+       - [(value)]: the input text, shared with Aria.
+       - [(expanded)]: whether the panel is open.
+       - sets role="combobox", aria-expanded, aria-controls, aria-activedescendant and aria-autocomplete="list".
+      autocomplete="off": so the browser does not show its own dropdown over ours.
+    -->
+    <input
+      #input
+      ngCombobox
+      #combobox="ngCombobox"
+      [(value)]="text"
+      [(expanded)]="expanded"
+      [disabled]="disabled()"
+      [readonly]="readonly()"
+      [id]="inputId"
+      [attr.name]="name() || null"
+      [attr.placeholder]="placeholderText()"
+      [attr.aria-label]="field ? null : (ariaLabel() ?? null)"
+      [attr.aria-describedby]="field?.describedBy() ?? null"
+      [attr.aria-invalid]="isInvalid() || null"
+      [attr.aria-required]="required() || null"
+      autocomplete="off"
+      class="h-full w-full min-w-0 bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
+      [class.text-transparent]="showSelectedTemplate()"
+      (input)="updateTyped($event)"
+      (keydown)="discardTypedOnEscape($event)"
+      (focus)="focused.set(true)"
+    />
+
+    <!--
+      wxSelected template (avatar + name…). It is rendered OVER the input, which stays
+      there with the (transparent) text for the screen reader. aria-hidden so
+      it is not read twice.
+    -->
+    @if (showSelectedTemplate()) {
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 flex min-w-0 items-center gap-2 overflow-hidden text-sm text-fg"
+      >
+        <ng-container
+          [ngTemplateOutlet]="selectedTemplate()!.template"
+          [ngTemplateOutletContext]="{ $implicit: selectedItem()! }"
+        />
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <span
+      aria-hidden="true"
+      class="size-4 shrink-0 animate-spin rounded-full border-2 border-brand border-r-transparent"
+    ></span>
+  }
+
+  <ng-content select="[wxSuffix]" />
+
+  <!--
+    × button: tabindex="-1" so as not to add a Tab stop to each field (with the keyboard it is
+    cleared by leaving the input empty). mousedown.preventDefault: focus does not jump to the button.
+  -->
+  @if (showClear()) {
+    <button
+      type="button"
+      tabindex="-1"
+      [attr.aria-label]="texts.clear"
+      class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full text-fg-muted hover:bg-surface-muted hover:text-fg"
+      (mousedown)="$event.preventDefault()"
+      (click)="$event.stopPropagation(); clear()"
+    >
+      <svg wxIcon="x" class="size-3.5" aria-hidden="true"></svg>
+    </button>
+  }
+
+  <svg
+    wxIcon="chevron-down"
+    aria-hidden="true"
+    class="size-4 shrink-0 text-fg-muted transition-transform duration-150"
+    [class.rotate-180]="expanded()"
+  ></svg>
+</div>
+
+<!--
+  ngComboboxPopup: the panel content. Aria only creates it when it opens.
+  Inside, cdkConnectedOverlay (CDK) positions it floating:
+   - Origin: the field box.  MatchWidth: same width.
+   - UsePopover="inline": the panel is rendered as a native popover (on top of everything, without
+     overflow/z-index issues) but stays in the DOM next to the field, so focus
+     and ARIA relationships remain inside the component.
+-->
+<ng-template ngComboboxPopup [combobox]="combobox">
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="box"
+    [cdkConnectedOverlayOpen]="expanded()"
+    [cdkConnectedOverlayPositions]="positions"
+    [cdkConnectedOverlayMatchWidth]="true"
+    cdkConnectedOverlayUsePopover="inline"
+  >
+    <div [class]="classes.panel">
+      <!--
+        ngListbox + ngComboboxWidget (Aria):
+         - tabindex="-1": the list is not a Tab stop; Tab leaves the field (otherwise it would be "trapped").
+         - focusMode="activedescendant": focus does NOT move to the list, it stays on the
+           input (to keep typing) and aria-activedescendant tells which one is active.
+         - selectionMode="explicit": the arrows only highlight; choosing is done with Enter or click.
+      -->
+      <div
+        ngListbox
+        ngComboboxWidget
+        #listbox="ngListbox"
+        focusMode="activedescendant"
+        tabindex="-1"
+        selectionMode="explicit"
+        [activeDescendant]="listbox.activeDescendant()"
+        [value]="selectedKeys()"
+        (valueChange)="selectPicked($event)"
+        [attr.aria-labelledby]="field?.labelId ?? null"
+        [attr.aria-label]="field ? null : (ariaLabel() ?? null)"
+        [attr.aria-busy]="loading() || null"
+        [class]="classes.listbox"
+      >
+        @for (item of visible(); track keyOf(item)) {
+          <!-- [label]: the text Aria (and the screen reader) uses for this option -->
+          <div
+            ngOption
+            [value]="keyOf(item)"
+            [label]="textOf(item)"
+            [disabled]="isOptionDisabled(item)"
+            [class]="classes.option"
+            (click)="closeIfAlreadySelected(item)"
+          >
+            <div class="flex min-w-0 flex-1 items-center gap-2.5">
+              @if (optionTemplate(); as custom) {
+                <ng-container
+                  [ngTemplateOutlet]="custom.template"
+                  [ngTemplateOutletContext]="{
+                    $implicit: item,
+                    query: typed() ?? '',
+                    selected: keyOf(item) === value(),
+                  }"
+                />
+              } @else {
+                <span class="truncate"
+                  ><wx-highlight [text]="textOf(item)" [query]="typed() ?? ''"
+                /></span>
+              }
+            </div>
+            <svg
+              wxIcon="check"
+              aria-hidden="true"
+              class="invisible size-4 shrink-0 text-primary group-aria-selected:visible"
+            ></svg>
+          </div>
+        }
+      </div>
+
+      <!-- Messages for those who see the screen; LiveAnnouncer tells the screen reader -->
+      @if (statusText(); as message) {
+        <p [class]="status() === 'error' ? classes.statusError : classes.status">{{ message }}</p>
+      }
+    </div>
+  </ng-template>
+</ng-template>

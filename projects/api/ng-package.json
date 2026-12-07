@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/api",
+  "lib": {
+    "entryFile": "src/public-api.ts"
+  },
+  "assets": [
+    { "input": ".", "glob": "README.md", "output": "." },
+    { "input": "bin", "glob": "wixet-api-lists.mjs", "output": "bin" },
+    { "input": "bin", "glob": "wixet-api-forms.mjs", "output": "bin" }
+  ]
+}

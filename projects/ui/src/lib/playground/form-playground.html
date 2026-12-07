@@ -1,0 +1,157 @@
+<div class="max-w-3xl space-y-8">
+  <wx-page-header
+    heading="Form playground"
+    description="Storybook example with fake data: all form controls together (used by the component tests)."
+  />
+
+  <wx-card>
+    <h2 class="m-0 text-lg font-semibold">Profile</h2>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <wx-field label="Name">
+        <input wxInput value="John Doe" />
+      </wx-field>
+      <!-- Error example: the input turns red and the screen reader reads the message -->
+      <wx-field label="Email" error="This email is already in use">
+        <input wxInput type="email" value="john@example.com" />
+      </wx-field>
+    </div>
+  </wx-card>
+
+  <!-- ========== Selects with Signal Forms ========== -->
+  <wx-card>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h2 class="m-0 text-lg font-semibold">Project assignment</h2>
+        <p class="m-0 mt-1 text-sm text-fg-muted">
+          Select, local autocomplete and remote autocomplete.
+        </p>
+      </div>
+      <button wxButton appearance="outline" size="s" (click)="loadSaved()">
+        Load saved assignment
+      </button>
+    </div>
+
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <!-- 1. Regular SELECT with a template (flag + name). [formField] connects it to the form. -->
+      <wx-field label="Country">
+        <wx-select
+          [formField]="f.countryCode"
+          [options]="countries"
+          [toValue]="countryCode"
+          [stringify]="countryName"
+          placeholder="Choose a country"
+        >
+          <ng-template [wxOption]="countries" let-country>
+            <span aria-hidden="true">{{ country.flag }}</span> {{ country.name }}
+          </ng-template>
+          <ng-template [wxSelected]="countries" let-country>
+            <span aria-hidden="true">{{ country.flag }}</span> {{ country.name }}
+          </ng-template>
+        </wx-select>
+      </wx-field>
+
+      <!-- 2. Local AUTOCOMPLETE: options is an array of strings, no templates, with an icon -->
+      <wx-field label="Language" hint="Type to filter: accents are ignored">
+        <wx-combobox [formField]="f.language" [options]="languages" placeholder="Search a language">
+          <svg
+            wxPrefix
+            wxIcon="globe"
+            class="size-4 shrink-0 text-fg-muted"
+            aria-hidden="true"
+          ></svg>
+        </wx-combobox>
+      </wx-field>
+
+      <!-- 3. Remote AUTOCOMPLETE: options is a wxSearch(). The id goes to the form;
+              the templates receive the whole User (avatar, role…). -->
+      <wx-field label="Owner" [error]="ownerError()" class="sm:col-span-2">
+        <wx-combobox
+          [formField]="f.ownerId"
+          [options]="owners"
+          [toValue]="userId"
+          [stringify]="userName"
+          [disabledWhen]="isBlocked"
+          [(item)]="owner"
+          placeholder="Search people by name or email"
+        >
+          <svg
+            wxPrefix
+            wxIcon="search"
+            class="size-4 shrink-0 text-fg-muted"
+            aria-hidden="true"
+          ></svg>
+
+          <ng-template [wxOption]="owners" let-user let-query="query">
+            <wx-avatar [name]="user.name" [src]="user.avatar" size="s" />
+            <span class="min-w-0 flex-1">
+              <span class="block truncate"
+                ><wx-highlight [text]="user.name" [query]="query"
+              /></span>
+              <span class="block truncate text-xs text-fg-muted">{{ user.email }}</span>
+            </span>
+            @if (user.blocked) {
+              <wx-badge tone="danger">blocked</wx-badge>
+            } @else {
+              <wx-badge [tone]="user.role === 'admin' ? 'brand' : 'neutral'">{{
+                user.role
+              }}</wx-badge>
+            }
+          </ng-template>
+
+          <ng-template [wxSelected]="owners" let-user>
+            <wx-avatar [name]="user.name" [src]="user.avatar" size="xs" />
+            <span class="truncate">{{ user.name }}</span>
+            <wx-badge [tone]="user.role === 'admin' ? 'brand' : 'neutral'">{{
+              user.role
+            }}</wx-badge>
+          </ng-template>
+        </wx-combobox>
+      </wx-field>
+    </div>
+
+    <!-- For learning: what the form really stores versus the full object -->
+    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+      <div>
+        <p class="m-0 mb-1 text-xs font-medium text-fg-muted">Form value</p>
+        <pre
+          data-testid="form-value"
+          class="m-0 overflow-x-auto rounded-xl bg-surface-muted p-3 font-mono text-xs text-fg"
+          >{{ assignment() | json }}</pre>
+      </div>
+      <div>
+        <p class="m-0 mb-1 text-xs font-medium text-fg-muted">Selected owner ([(item)])</p>
+        <pre
+          class="m-0 overflow-x-auto rounded-xl bg-surface-muted p-3 font-mono text-xs text-fg"
+          >{{ owner() | json }}</pre>
+      </div>
+    </div>
+
+    <div class="mt-5 flex justify-end gap-2">
+      <button wxButton appearance="secondary" (click)="reset()">Reset</button>
+      <button wxButton (click)="f.ownerId().markAsTouched()">Validate</button>
+    </div>
+  </wx-card>
+
+  <wx-card>
+    <h2 class="m-0 text-lg font-semibold">Notifications</h2>
+    <div class="mt-5 space-y-4">
+      <label class="flex items-center justify-between gap-4 text-sm text-fg">
+        Email me when an analysis finishes
+        <button wxSwitch [(checked)]="notifyDone"></button>
+      </label>
+      <label class="flex items-center justify-between gap-4 text-sm text-fg">
+        Weekly summary from Cloudy
+        <button wxSwitch [(checked)]="weekly"></button>
+      </label>
+      <wx-checkbox [(checked)]="security">Always notify about security events</wx-checkbox>
+    </div>
+  </wx-card>
+
+  <div class="flex items-center justify-end gap-2">
+    <!-- role="status": the screen reader announces the text when it appears -->
+    <p role="status" class="m-0 mr-auto text-sm text-success">{{ savedMessage() }}</p>
+    <button wxButton appearance="secondary">Discard</button>
+    <!-- [loading]: while "saving", spinner and clicks blocked (with TanStack: mutation.isPending()) -->
+    <button wxButton iconStart="save" [loading]="saving()" (click)="save()">Save changes</button>
+  </div>
+</div>

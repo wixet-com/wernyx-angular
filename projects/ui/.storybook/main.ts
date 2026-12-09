@@ -15,7 +15,12 @@ const libraryAliases = [
  */
 const config: StorybookConfig = {
   // Stories live next to each component: src/lib/**/xxx.stories.ts, chart/ and data-table/
-  stories: ['../src/**/*.mdx', '../src/**/*.stories.ts', '../chart/*.stories.ts', '../data-table/*.stories.ts'],
+  stories: [
+    '../src/**/*.mdx',
+    '../src/**/*.stories.ts',
+    '../chart/*.stories.ts',
+    '../data-table/*.stories.ts',
+  ],
   addons: [
     // Generates a documentation page per component (inputs, examples, code)
     '@storybook/addon-docs',

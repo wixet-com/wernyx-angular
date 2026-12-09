@@ -3,10 +3,18 @@ import { describe, it } from 'node:test';
 import { describeLists, pascal, render } from './wixet-api-lists.mjs';
 
 const page = [
-  { in: 'query', name: 'limit', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+  {
+    in: 'query',
+    name: 'limit',
+    schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 },
+  },
   { in: 'query', name: 'after', schema: { type: 'string', minLength: 1, maxLength: 4096 } },
   { in: 'query', name: 'sort', schema: { type: 'string', enum: ['id', 'name'], default: 'id' } },
-  { in: 'query', name: 'direction', schema: { type: 'string', enum: ['asc', 'desc'], default: 'desc' } },
+  {
+    in: 'query',
+    name: 'direction',
+    schema: { type: 'string', enum: ['asc', 'desc'], default: 'desc' },
+  },
 ];
 
 function document(parameters, extra = {}) {
@@ -39,7 +47,9 @@ describe('wixet-api-lists', () => {
         ],
         {
           components: {
-            parameters: { Name: { in: 'query', name: 'name', schema: { $ref: '#/components/schemas/Name' } } },
+            parameters: {
+              Name: { in: 'query', name: 'name', schema: { $ref: '#/components/schemas/Name' } },
+            },
             schemas: { Name: { type: 'string', minLength: 3, maxLength: 100 } },
           },
         },
@@ -53,7 +63,10 @@ describe('wixet-api-lists', () => {
           limit: { min: 1, max: 100, default: 20 },
           sort: { values: ['id', 'name'], default: 'id' },
           direction: { default: 'desc' },
-          params: { name: { type: 'string', minLength: 3, maxLength: 100 }, active: { type: 'boolean' } },
+          params: {
+            name: { type: 'string', minLength: 3, maxLength: 100 },
+            active: { type: 'boolean' },
+          },
         },
       },
     ]);
@@ -62,17 +75,33 @@ describe('wixet-api-lists', () => {
   it('renders typed constants', () => {
     const source = render(document(page), './model');
     assert.match(source, /import type \{ ListUserProductsParams \} from '\.\/model';/);
-    assert.match(source, /export const listUserProductsQuery: ListQuery<ListUserProductsParams> = \{/);
+    assert.match(
+      source,
+      /export const listUserProductsQuery: ListQuery<ListUserProductsParams> = \{/,
+    );
     assert.match(source, /params: \{\},/);
   });
 
   it('fails when a list is not a wx-api ListQuery', () => {
-    const without = (name, schema) => page.map((parameter) => (parameter.name === name ? { ...parameter, schema } : parameter));
-    assert.throws(() => describeLists(document(without('limit', { type: 'integer', maximum: 100 }))), /"limit" needs/);
-    assert.throws(() => describeLists(document(without('sort', { type: 'string', enum: ['id'] }))), /"sort" must/);
-    assert.throws(() => describeLists(document(without('direction', { type: 'string' }))), /"direction" must/);
+    const without = (name, schema) =>
+      page.map((parameter) => (parameter.name === name ? { ...parameter, schema } : parameter));
     assert.throws(
-      () => describeLists(document([...page, { in: 'query', name: 'tags', schema: { type: 'array' } }])),
+      () => describeLists(document(without('limit', { type: 'integer', maximum: 100 }))),
+      /"limit" needs/,
+    );
+    assert.throws(
+      () => describeLists(document(without('sort', { type: 'string', enum: ['id'] }))),
+      /"sort" must/,
+    );
+    assert.throws(
+      () => describeLists(document(without('direction', { type: 'string' }))),
+      /"direction" must/,
+    );
+    assert.throws(
+      () =>
+        describeLists(
+          document([...page, { in: 'query', name: 'tags', schema: { type: 'array' } }]),
+        ),
       /"tags" query parameter/,
     );
   });

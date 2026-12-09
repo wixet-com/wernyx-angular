@@ -22,12 +22,12 @@ If a form ever needs instant validation in the browser, zod may be generated fro
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Keep zod for forms and listings | ~118 KB for rules the server already enforces; listings only need a few numbers and enum values |
-| Hand-written Angular validators | Duplicates the contract's limits and drifts from them |
-| Import `openapi.json` in the app and read it at runtime | Ships the whole contract to the browser and loses compile-time checks |
-| `zod/mini` | Smaller, but the same runtime coupling and orval does not generate it |
+| Alternative                                             | Why not                                                                                         |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Keep zod for forms and listings                         | ~118 KB for rules the server already enforces; listings only need a few numbers and enum values |
+| Hand-written Angular validators                         | Duplicates the contract's limits and drifts from them                                           |
+| Import `openapi.json` in the app and read it at runtime | Ships the whole contract to the browser and loses compile-time checks                           |
+| `zod/mini`                                              | Smaller, but the same runtime coupling and orval does not generate it                           |
 
 ## Consequences
 

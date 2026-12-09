@@ -24,9 +24,12 @@ import {
  * always present (the library's): the app keys are guaranteed by `provideI18n`, which requires the
  * full registered dictionary. This way it compiles the same from the sources as from the package.
  */
-export const WX_MESSAGES = new InjectionToken<Readonly<Record<Locale, Translation<typeof WX_EN>>>>('WX_MESSAGES', {
-  factory: () => ({ en: WX_EN, es: WX_ES }),
-});
+export const WX_MESSAGES = new InjectionToken<Readonly<Record<Locale, Translation<typeof WX_EN>>>>(
+  'WX_MESSAGES',
+  {
+    factory: () => ({ en: WX_EN, es: WX_ES }),
+  },
+);
 
 /**
  * App dictionaries. Each one includes the library's, so if any is missing

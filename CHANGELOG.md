@@ -37,6 +37,7 @@ Each breaking entry is marked **(breaking)** and says how to migrate.
 - End-to-end suite with Playwright (`pnpm e2e`, `e2e/`): sign-up and sign-in redirect, sign-out across tabs, account deletion, browser-side contract rules, server `422` params and `no-store`, products and users flows. It starts its own stack: an in-memory Better Auth (`e2e/auth-server.ts`), wx-api-example with `cargo run` and the app, on ports 3100, 3101 and 4300. Each test fails on an unexpected API response ≥ 400 or a browser error.
 - GitHub Actions workflow (`.github/workflows/ci.yml`): `pnpm check`, and `pnpm e2e` against wx-api-example built from source and PostgreSQL 18 once the `WX_API_EXAMPLE_REPOSITORY` variable is set.
 - Scripts `api:coverage` (every contract operation is used by the example) and `api:outdated` (the contract copy matches the API's). Both `api:check` and `api:coverage` are part of `pnpm check`.
+- `pnpm format` and `pnpm format:check` (Prettier, part of `pnpm check`); `.prettierignore` leaves out generated files. The repository is formatted once.
 
 ### Changed
 

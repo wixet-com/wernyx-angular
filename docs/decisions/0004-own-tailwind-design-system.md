@@ -14,11 +14,11 @@ An earlier frontend used Taiga UI; the following one built `@wixet/ui` on Tailwi
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Taiga UI | Its own styling and theming model, harder to adapt to Tailwind utilities in application templates; heavier dependency surface |
-| Taiga UI and Tailwind together | Two token systems and duplicated components; inconsistent result |
-| Headless components only | Every app would restyle the same components |
+| Alternative                    | Why not                                                                                                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Taiga UI                       | Its own styling and theming model, harder to adapt to Tailwind utilities in application templates; heavier dependency surface |
+| Taiga UI and Tailwind together | Two token systems and duplicated components; inconsistent result                                                              |
+| Headless components only       | Every app would restyle the same components                                                                                   |
 
 ## Consequences
 

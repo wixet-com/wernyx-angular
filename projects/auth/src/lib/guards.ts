@@ -22,7 +22,12 @@ export function authGuard(loginPath = '/login'): CanMatchFn {
     const router = inject(Router);
     const returnUrl = `/${segments.map((segment) => segment.path).join('/')}`;
     return whenReady((signedIn) =>
-      signedIn ? true : router.createUrlTree([loginPath], returnUrl === '/' ? {} : { queryParams: { returnUrl } }),
+      signedIn
+        ? true
+        : router.createUrlTree(
+            [loginPath],
+            returnUrl === '/' ? {} : { queryParams: { returnUrl } },
+          ),
     );
   };
 }
@@ -37,7 +42,9 @@ export function guestGuard(homePath = '/'): CanMatchFn {
 
 /** `returnUrl` only if it is an internal route (prevents open redirects to another site). */
 export function safeReturnUrl(value: string | null | undefined, fallback = '/'): string {
-  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') ? value : fallback;
+  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')
+    ? value
+    : fallback;
 }
 
 export interface AuthNavigationOptions {
@@ -85,7 +92,9 @@ export function provideAuthNavigation(options: AuthNavigationOptions = {}): Envi
   ]);
 }
 
-function whenReady(decide: (signedIn: boolean) => boolean | UrlTree): Observable<boolean | UrlTree> {
+function whenReady(
+  decide: (signedIn: boolean) => boolean | UrlTree,
+): Observable<boolean | UrlTree> {
   const auth = inject(WixetAuth);
   return toObservable(auth.ready).pipe(
     filter(Boolean),

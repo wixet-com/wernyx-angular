@@ -26,15 +26,53 @@ type Problem = { readonly key: MessageKey } | { readonly text: string };
 
 /** What each screen asks for and its title. */
 const SCREENS: Readonly<
-  Record<Screen, { title: MessageKey; submit: MessageKey; fields: readonly Field[]; newPassword: boolean }>
+  Record<
+    Screen,
+    { title: MessageKey; submit: MessageKey; fields: readonly Field[]; newPassword: boolean }
+  >
 > = {
-  'sign-in': { title: 'ui.auth.signIn.title', submit: 'ui.auth.signIn.submit', fields: ['email', 'password'], newPassword: false },
-  'sign-up': { title: 'ui.auth.signUp.title', submit: 'ui.auth.signUp.submit', fields: ['email', 'password'], newPassword: true },
-  confirm: { title: 'ui.auth.confirm.title', submit: 'ui.auth.confirm.submit', fields: ['code'], newPassword: false },
-  mfa: { title: 'ui.auth.mfa.title', submit: 'ui.auth.mfa.submit', fields: ['code'], newPassword: false },
-  'new-password': { title: 'ui.auth.forcedPassword.title', submit: 'ui.auth.forcedPassword.submit', fields: ['password'], newPassword: true },
-  forgot: { title: 'ui.auth.forgot.title', submit: 'ui.auth.forgot.submit', fields: ['email'], newPassword: false },
-  reset: { title: 'ui.auth.reset.title', submit: 'ui.auth.reset.submit', fields: ['code', 'password'], newPassword: true },
+  'sign-in': {
+    title: 'ui.auth.signIn.title',
+    submit: 'ui.auth.signIn.submit',
+    fields: ['email', 'password'],
+    newPassword: false,
+  },
+  'sign-up': {
+    title: 'ui.auth.signUp.title',
+    submit: 'ui.auth.signUp.submit',
+    fields: ['email', 'password'],
+    newPassword: true,
+  },
+  confirm: {
+    title: 'ui.auth.confirm.title',
+    submit: 'ui.auth.confirm.submit',
+    fields: ['code'],
+    newPassword: false,
+  },
+  mfa: {
+    title: 'ui.auth.mfa.title',
+    submit: 'ui.auth.mfa.submit',
+    fields: ['code'],
+    newPassword: false,
+  },
+  'new-password': {
+    title: 'ui.auth.forcedPassword.title',
+    submit: 'ui.auth.forcedPassword.submit',
+    fields: ['password'],
+    newPassword: true,
+  },
+  forgot: {
+    title: 'ui.auth.forgot.title',
+    submit: 'ui.auth.forgot.submit',
+    fields: ['email'],
+    newPassword: false,
+  },
+  reset: {
+    title: 'ui.auth.reset.title',
+    submit: 'ui.auth.reset.submit',
+    fields: ['code', 'password'],
+    newPassword: true,
+  },
 };
 
 /** Stable server code → text. Anything not listed here gets the generic message. */
@@ -227,11 +265,15 @@ export class WxSignIn {
     const hint = this.hint();
     if (hint) return hint;
     const policy = this.auth.passwordPolicy();
-    return policy ? this.i18n.t('ui.auth.passwordRule', { min: policy.min, max: policy.max }) : undefined;
+    return policy
+      ? this.i18n.t('ui.auth.passwordRule', { min: policy.min, max: policy.max })
+      : undefined;
   });
   protected readonly sentText = computed(() => {
     const destination = this.destination();
-    return destination ? this.i18n.t('ui.auth.codeSent', { destination }) : this.i18n.t('ui.auth.codeSentGeneric');
+    return destination
+      ? this.i18n.t('ui.auth.codeSent', { destination })
+      : this.i18n.t('ui.auth.codeSentGeneric');
   });
   protected readonly problemText = computed(() => {
     const problem = this.problem();
@@ -248,7 +290,8 @@ export class WxSignIn {
     const issue = this.fieldIssues().get(field);
     if (issue) return issue;
     if (field === 'code') return this.i18n.t('ui.auth.errors.code');
-    if (field === 'email') return this.i18n.t(this.email().trim() ? 'ui.auth.errors.email' : 'ui.auth.errors.required');
+    if (field === 'email')
+      return this.i18n.t(this.email().trim() ? 'ui.auth.errors.email' : 'ui.auth.errors.required');
     if (!this.password()) return this.i18n.t('ui.auth.errors.required');
     const policy = this.auth.passwordPolicy();
     return policy
@@ -292,13 +335,20 @@ export class WxSignIn {
     const password = this.password();
     const code = this.code();
     switch (screen) {
-      case 'sign-in': return this.auth.signIn({ email, password });
-      case 'sign-up': return this.auth.signUp({ email, password });
-      case 'confirm': return this.auth.confirmSignUp({ email, code });
-      case 'mfa': return this.auth.respond({ code });
-      case 'new-password': return this.auth.respond({ newPassword: password });
-      case 'forgot': return this.auth.forgotPassword({ email });
-      case 'reset': return this.auth.resetPassword({ email, code, password });
+      case 'sign-in':
+        return this.auth.signIn({ email, password });
+      case 'sign-up':
+        return this.auth.signUp({ email, password });
+      case 'confirm':
+        return this.auth.confirmSignUp({ email, code });
+      case 'mfa':
+        return this.auth.respond({ code });
+      case 'new-password':
+        return this.auth.respond({ newPassword: password });
+      case 'forgot':
+        return this.auth.forgotPassword({ email });
+      case 'reset':
+        return this.auth.resetPassword({ email, code, password });
     }
   }
 
@@ -343,14 +393,20 @@ export class WxSignIn {
     }
     // Only the provider knows the password policy: its message is the only specific one.
     this.problem.set(
-      error.code === 'password_policy' ? { text: error.message } : { key: ERRORS.get(error.code) ?? 'ui.auth.errors.generic' },
+      error.code === 'password_policy'
+        ? { text: error.message }
+        : { key: ERRORS.get(error.code) ?? 'ui.auth.errors.generic' },
     );
     if (error.issues?.length) {
       const issues = new Map<Field, string>();
       for (const issue of error.issues) {
         const field = issue.path[0];
         const mapped = field === 'newPassword' ? 'password' : field;
-        if ((mapped === 'email' || mapped === 'password' || mapped === 'code') && !issues.has(mapped)) issues.set(mapped, issue.message);
+        if (
+          (mapped === 'email' || mapped === 'password' || mapped === 'code') &&
+          !issues.has(mapped)
+        )
+          issues.set(mapped, issue.message);
       }
       this.fieldIssues.set(issues);
       this.invalid.set(new Set(issues.keys()));
@@ -362,29 +418,41 @@ export class WxSignIn {
 
   private validate(): boolean {
     const screen = this.screen();
-    const operation: WxAuthOperation = screen === 'sign-in' ? 'signIn'
-      : screen === 'sign-up' ? 'signUp'
-      : screen === 'confirm' ? 'confirmSignUp'
-      : screen === 'forgot' ? 'forgotPassword'
-      : screen === 'reset' ? 'resetPassword'
-      : 'challenge';
-    const input = screen === 'sign-in' || screen === 'sign-up'
-      ? { email: this.email(), password: this.password() }
-      : screen === 'confirm'
-        ? { email: this.email(), code: this.code() }
-        : screen === 'mfa'
-          ? { code: this.code() }
-          : screen === 'new-password'
-            ? { newPassword: this.password() }
+    const operation: WxAuthOperation =
+      screen === 'sign-in'
+        ? 'signIn'
+        : screen === 'sign-up'
+          ? 'signUp'
+          : screen === 'confirm'
+            ? 'confirmSignUp'
             : screen === 'forgot'
-              ? { email: this.email() }
-              : { email: this.email(), code: this.code(), password: this.password() };
+              ? 'forgotPassword'
+              : screen === 'reset'
+                ? 'resetPassword'
+                : 'challenge';
+    const input =
+      screen === 'sign-in' || screen === 'sign-up'
+        ? { email: this.email(), password: this.password() }
+        : screen === 'confirm'
+          ? { email: this.email(), code: this.code() }
+          : screen === 'mfa'
+            ? { code: this.code() }
+            : screen === 'new-password'
+              ? { newPassword: this.password() }
+              : screen === 'forgot'
+                ? { email: this.email() }
+                : { email: this.email(), code: this.code(), password: this.password() };
     const errors = this.auth.validate(operation, input);
     const invalid = new Set<Field>();
     this.fieldIssues.set(new Map());
     for (const issue of errors) {
       const field = issue.path[0];
-      if (field === 'email' || field === 'password' || field === 'newPassword' || field === 'code') {
+      if (
+        field === 'email' ||
+        field === 'password' ||
+        field === 'newPassword' ||
+        field === 'code'
+      ) {
         const mapped = field === 'newPassword' ? 'password' : field;
         invalid.add(mapped);
       }
@@ -396,8 +464,11 @@ export class WxSignIn {
   }
 
   private focusFirst(selector = 'input'): void {
-    afterNextRender(() => this.host.nativeElement.querySelector<HTMLInputElement>(selector)?.focus(), {
-      injector: this.injector,
-    });
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLInputElement>(selector)?.focus(),
+      {
+        injector: this.injector,
+      },
+    );
   }
 }

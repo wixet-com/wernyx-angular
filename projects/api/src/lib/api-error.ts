@@ -90,7 +90,10 @@ export function apiErrorContext(
   error: unknown,
 ): { readonly tags: Readonly<Record<string, string>>; readonly group: readonly string[] } | null {
   if (!isApiError(error)) return null;
-  const tags: Record<string, string> = { 'api.code': error.code, 'api.status': String(error.status) };
+  const tags: Record<string, string> = {
+    'api.code': error.code,
+    'api.status': String(error.status),
+  };
   if (error.requestId) tags['api.request_id'] = error.requestId;
   return { tags, group: ['api-error', error.code, String(error.status)] };
 }
@@ -119,7 +122,10 @@ export function toApiError(error: unknown): ApiError {
   const body = parseErrorBody(error.error);
   return new ApiError(
     error.status,
-    body ?? { code: CLIENT_ERROR_CODES.unexpected, message: `Unexpected HTTP ${error.status} response` },
+    body ?? {
+      code: CLIENT_ERROR_CODES.unexpected,
+      message: `Unexpected HTTP ${error.status} response`,
+    },
     requestId,
     { cause: error },
   );
@@ -132,18 +138,27 @@ export function parseErrorBody(value: unknown): ApiErrorBody | null {
     return null;
   }
   const errors = body['errors'];
-  if (errors === undefined || errors === null) return { code: body['code'], message: body['message'] };
+  if (errors === undefined || errors === null)
+    return { code: body['code'], message: body['message'] };
   if (!isRecord(errors)) return null;
   const parsed: Record<string, ApiValidationIssue[]> = {};
   for (const [path, issues] of Object.entries(errors)) {
     if (!Array.isArray(issues)) return null;
     const valid: ApiValidationIssue[] = [];
     for (const issue of issues) {
-      if (!isRecord(issue) || typeof issue['code'] !== 'string' || typeof issue['message'] !== 'string') {
+      if (
+        !isRecord(issue) ||
+        typeof issue['code'] !== 'string' ||
+        typeof issue['message'] !== 'string'
+      ) {
         return null;
       }
       const params = parseIssueParams(issue['params']);
-      valid.push(params ? { code: issue['code'], message: issue['message'], params } : { code: issue['code'], message: issue['message'] });
+      valid.push(
+        params
+          ? { code: issue['code'], message: issue['message'], params }
+          : { code: issue['code'], message: issue['message'] },
+      );
     }
     parsed[path] = valid;
   }

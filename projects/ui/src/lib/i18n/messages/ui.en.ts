@@ -160,7 +160,8 @@ export const WX_EN = {
         invalidCode: 'Incorrect or expired code.',
         rateLimited: 'Too many attempts. Wait a few minutes and try again.',
         unavailable: 'The sign-in service is not available. Please try again later.',
-        unsupportedStep: 'Your account needs a step this app does not support. Please contact support.',
+        unsupportedStep:
+          'Your account needs a step this app does not support. Please contact support.',
         notAvailable: 'This option is not available.',
         invalid: 'Check the details and try again.',
         notReady: 'The sign-in configuration is not ready yet. Please try again shortly.',

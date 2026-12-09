@@ -19,7 +19,11 @@ export interface WxAuthCapabilities {
 export type WxAuthStep =
   | { readonly step: 'signed_in' }
   | { readonly step: 'confirm_sign_up'; readonly destination?: string }
-  | { readonly step: 'mfa'; readonly method: 'totp' | 'sms' | 'email'; readonly destination?: string }
+  | {
+      readonly step: 'mfa';
+      readonly method: 'totp' | 'sms' | 'email';
+      readonly destination?: string;
+    }
   | { readonly step: 'new_password'; readonly hint?: string }
   | { readonly step: 'sign_in' }
   | { readonly step: 'reset_code_sent'; readonly destination?: string };
@@ -33,8 +37,17 @@ export interface WxAuthError {
   readonly issues?: readonly { readonly path: readonly string[]; readonly message: string }[];
 }
 
-export type WxAuthOperation = 'signIn' | 'signUp' | 'confirmSignUp' | 'challenge' | 'forgotPassword' | 'resetPassword';
-export interface WxAuthIssue { readonly path: readonly string[]; readonly message: string }
+export type WxAuthOperation =
+  | 'signIn'
+  | 'signUp'
+  | 'confirmSignUp'
+  | 'challenge'
+  | 'forgotPassword'
+  | 'resetPassword';
+export interface WxAuthIssue {
+  readonly path: readonly string[];
+  readonly message: string;
+}
 export interface WxPasswordPolicy {
   readonly normalization: 'NFKC';
   readonly min: number;

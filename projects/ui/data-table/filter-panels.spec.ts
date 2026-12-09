@@ -6,7 +6,15 @@ import { I18n } from '@wixet/ui';
 import { textFitsLength } from './data-table-filters';
 import { WxFilterPopover, type WxFilterField } from './filter-panels';
 
-const FIELD: WxFilterField = { id: 'first_name', label: 'First name', type: 'text', options: [], value: undefined, minLength: 3, maxLength: 100 };
+const FIELD: WxFilterField = {
+  id: 'first_name',
+  label: 'First name',
+  type: 'text',
+  options: [],
+  value: undefined,
+  minLength: 3,
+  maxLength: 100,
+};
 
 function render(field: WxFilterField = FIELD) {
   const close = vi.fn();
@@ -21,7 +29,9 @@ function render(field: WxFilterField = FIELD) {
   fixture.detectChanges();
   const element: HTMLElement = fixture.nativeElement;
   const input = element.querySelector<HTMLInputElement>('input[type="search"]')!;
-  const apply = [...element.querySelectorAll<HTMLButtonElement>('button')].find((button) => button.textContent?.trim() === 'Apply')!;
+  const apply = [...element.querySelectorAll<HTMLButtonElement>('button')].find(
+    (button) => button.textContent?.trim() === 'Apply',
+  )!;
   const type = async (text: string) => {
     input.value = text;
     input.dispatchEvent(new Event('input'));

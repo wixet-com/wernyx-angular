@@ -16,7 +16,9 @@ describe('variants', () => {
 
   it('joins base, the chosen options and the defaults in declaration order', () => {
     expect(field()).toBe('flex text-sm h-10 border-border');
-    expect(field({ size: 's', invalid: true, disabled: true })).toBe('flex text-sm h-8 border-danger opacity-50');
+    expect(field({ size: 's', invalid: true, disabled: true })).toBe(
+      'flex text-sm h-8 border-danger opacity-50',
+    );
   });
 
   it('a boolean option without a default takes its false classes, and none if it has none', () => {
@@ -24,7 +26,9 @@ describe('variants', () => {
   });
 
   it('adds a combination only when every value matches', () => {
-    expect(field({ appearance: 'segmented', size: 's' })).toBe('flex text-sm h-8 border-border inline-flex px-2.5 py-1');
+    expect(field({ appearance: 'segmented', size: 's' })).toBe(
+      'flex text-sm h-8 border-border inline-flex px-2.5 py-1',
+    );
     expect(field({ appearance: 'segmented' })).toBe('flex text-sm h-10 border-border inline-flex');
   });
 
@@ -36,7 +40,9 @@ describe('variants', () => {
   });
 
   it('collapses whitespace and ignores empty classes', () => {
-    expect(variants({ base: '  a   b ', variants: { size: { s: '', m: 'c' } } })({ size: 's' })).toBe('a b');
+    expect(
+      variants({ base: '  a   b ', variants: { size: { s: '', m: 'c' } } })({ size: 's' }),
+    ).toBe('a b');
   });
 });
 

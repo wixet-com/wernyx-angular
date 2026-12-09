@@ -65,7 +65,13 @@ describe('table state in the URL', () => {
 
   it('ignores broken or unknown values', () => {
     const back = paramsToState(
-      { page: 'abc', size: '99999', 'f.created': 'yesterday..', 'f.archived': 'maybe', 'f.other': 'x' },
+      {
+        page: 'abc',
+        size: '99999',
+        'f.created': 'yesterday..',
+        'f.archived': 'maybe',
+        'f.other': 'x',
+      },
       TYPES,
       '',
       25,

@@ -6,11 +6,11 @@ What a production deployment of an app built on this base needs around the build
 
 The browser talks to a single origin, as in development (`docs/development.md`):
 
-| Path | Target |
-| --- | --- |
-| `/` | The build (`dist/<app>/browser`) |
-| `/api/*` | The wx-api API, without the `/api` prefix |
-| `/auth/*` | Better Auth, at `/api/auth/*` |
+| Path      | Target                                    |
+| --------- | ----------------------------------------- |
+| `/`       | The build (`dist/<app>/browser`)          |
+| `/api/*`  | The wx-api API, without the `/api` prefix |
+| `/auth/*` | Better Auth, at `/api/auth/*`             |
 
 No CORS is needed, the session cookie stays first-party, and the default `provideWixetApi()` works unchanged. If the API lives on another origin, pass `baseUrl` and configure CORS in wx-api instead.
 
@@ -18,13 +18,13 @@ Better Auth in production: the app's origin in `trustedOrigins`, `issuer`/`audie
 
 ## 2. Caching
 
-| What | `Cache-Control` | Why |
-| --- | --- | --- |
-| `index.html` and every SPA route | `no-cache` | Revalidated on each load, so a deployment is picked up at once |
-| `boot.js` (unhashed, from `public/`) | `no-cache` | Same name in every build |
-| Hashed files (`main-CNZS6EYD.js`, `chunk-…`, `styles-…`) | `public, max-age=31536000, immutable` | The name changes when the content does |
-| `/api/*` and `/auth/*` | Never cached by the proxy or CDN | Per-user data; wx-api answers `no-store` |
-| `*.map` | Not published | The production build writes hidden source maps to upload to Sentry ([monitoring.md](monitoring.md#source-maps-and-releases)); delete them after uploading |
+| What                                                     | `Cache-Control`                       | Why                                                                                                                                                       |
+| -------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html` and every SPA route                         | `no-cache`                            | Revalidated on each load, so a deployment is picked up at once                                                                                            |
+| `boot.js` (unhashed, from `public/`)                     | `no-cache`                            | Same name in every build                                                                                                                                  |
+| Hashed files (`main-CNZS6EYD.js`, `chunk-…`, `styles-…`) | `public, max-age=31536000, immutable` | The name changes when the content does                                                                                                                    |
+| `/api/*` and `/auth/*`                                   | Never cached by the proxy or CDN      | Per-user data; wx-api answers `no-store`                                                                                                                  |
+| `*.map`                                                  | Not published                         | The production build writes hidden source maps to upload to Sentry ([monitoring.md](monitoring.md#source-maps-and-releases)); delete them after uploading |
 
 Two rules around deployments:
 

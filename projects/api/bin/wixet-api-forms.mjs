@@ -21,14 +21,20 @@ const METHODS = ['post', 'put', 'patch'];
 const SCHEMA_REF = '#/components/schemas/';
 
 function pick(object, keys) {
-  return Object.fromEntries(keys.filter((key) => typeof object[key] === 'number').map((key) => [key, object[key]]));
+  return Object.fromEntries(
+    keys.filter((key) => typeof object[key] === 'number').map((key) => [key, object[key]]),
+  );
 }
 
 /** Type of a property; a string enum without `type` is a string. */
 function propertyType(schema) {
   const type = typeOf(schema);
   if (type) return type;
-  if (Array.isArray(schema.enum) && schema.enum.length && schema.enum.every((value) => typeof value === 'string')) {
+  if (
+    Array.isArray(schema.enum) &&
+    schema.enum.length &&
+    schema.enum.every((value) => typeof value === 'string')
+  ) {
     return 'string';
   }
   return undefined;
@@ -44,7 +50,8 @@ function describeProperty(document, name, value, required) {
     if (schema.format === 'email') rule.format = 'email';
     return rule;
   }
-  if (type === 'integer' || type === 'number') return { type, ...pick(schema, ['minimum', 'maximum']) };
+  if (type === 'integer' || type === 'number')
+    return { type, ...pick(schema, ['minimum', 'maximum']) };
   if (type === 'boolean' || type === 'object' || type === 'array') return { type };
   throw new Error(`the "${name}" property has no single type`);
 }
@@ -57,7 +64,8 @@ export function describeBodies(document, warn = () => undefined) {
       const operation = item[method];
       if (!operation?.requestBody) continue;
       const label = `${method.toUpperCase()} ${path}`;
-      const reference = resolve(document, operation.requestBody).content?.['application/json']?.schema?.$ref;
+      const reference = resolve(document, operation.requestBody).content?.['application/json']
+        ?.schema?.$ref;
       if (typeof reference !== 'string' || !reference.startsWith(SCHEMA_REF)) {
         warn(`${label}: the JSON body is not a component schema; skipped`);
         continue;
@@ -114,7 +122,10 @@ async function main(argv) {
     process.exit(2);
   }
   const document = JSON.parse(await readFile(input, 'utf8'));
-  await writeFile(output, render(document, models, (message) => console.warn(`wixet-api-forms: ${message}`)));
+  await writeFile(
+    output,
+    render(document, models, (message) => console.warn(`wixet-api-forms: ${message}`)),
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

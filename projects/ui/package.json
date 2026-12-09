@@ -20,8 +20,12 @@
     "rxjs": "^7.8.0"
   },
   "peerDependenciesMeta": {
-    "@tanstack/angular-table": { "optional": true },
-    "echarts": { "optional": true }
+    "@tanstack/angular-table": {
+      "optional": true
+    },
+    "echarts": {
+      "optional": true
+    }
   },
   "dependencies": {
     "lucide": "1.49.0",

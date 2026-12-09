@@ -12,15 +12,23 @@ import { WxSignIn } from './sign-in';
  *  - anything else           → "Incorrect email or password"
  */
 const wait = () => new Promise((resolve) => setTimeout(resolve, 400));
-const ok = (step: Extract<WxAuthResult, { ok: true }>['step']): WxAuthResult => ({ ok: true, step });
-const fail = (code: string, message = ''): WxAuthResult => ({ ok: false, error: { code, message } });
+const ok = (step: Extract<WxAuthResult, { ok: true }>['step']): WxAuthResult => ({
+  ok: true,
+  step,
+});
+const fail = (code: string, message = ''): WxAuthResult => ({
+  ok: false,
+  error: { code, message },
+});
 
 function demoAuth(capabilities = { signUp: true, passwordReset: true }): WxAuth {
   return {
     capabilities: signal(capabilities),
     passwordPolicy: signal({ normalization: 'NFKC', min: 15, max: 128, count: 'codepoints' }),
     contractReady: signal(true),
-    validate(_operation: WxAuthOperation) { return []; },
+    validate(_operation: WxAuthOperation) {
+      return [];
+    },
     async signIn({ password }) {
       await wait();
       if (password === 'mfa') return ok({ step: 'mfa', method: 'totp' });
@@ -37,7 +45,8 @@ function demoAuth(capabilities = { signUp: true, passwordReset: true }): WxAuth 
     },
     async respond(input) {
       await wait();
-      if ('code' in input) return input.code === '000000' ? fail('invalid_code') : ok({ step: 'signed_in' });
+      if ('code' in input)
+        return input.code === '000000' ? fail('invalid_code') : ok({ step: 'signed_in' });
       return input.newPassword.length < 12
         ? fail('password_policy', 'The password must have at least 12 characters')
         : ok({ step: 'signed_in' });
@@ -58,7 +67,9 @@ const meta: Meta<WxSignIn> = {
   component: WxSignIn,
   tags: ['autodocs'],
   parameters: { layout: 'fullscreen' },
-  decorators: [applicationConfig({ providers: [{ provide: WX_AUTH, useFactory: () => demoAuth() }] })],
+  decorators: [
+    applicationConfig({ providers: [{ provide: WX_AUTH, useFactory: () => demoAuth() }] }),
+  ],
 };
 export default meta;
 
@@ -81,7 +92,9 @@ export const InAuthLayout: Story = {
 export const WithoutSignUp: Story = {
   decorators: [
     applicationConfig({
-      providers: [{ provide: WX_AUTH, useFactory: () => demoAuth({ signUp: false, passwordReset: false }) }],
+      providers: [
+        { provide: WX_AUTH, useFactory: () => demoAuth({ signUp: false, passwordReset: false }) },
+      ],
     }),
   ],
   render: () => ({ template: `<div class="mx-auto max-w-sm p-8"><wx-sign-in /></div>` }),

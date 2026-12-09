@@ -21,7 +21,9 @@ function iconNames(files: string[]): Set<string> {
     const code = readFileSync(file, 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/<!--[\s\S]*?-->/g, '');
-    for (const match of code.matchAll(/(?:\bwxIcon|iconStart|iconEnd)\s*[=:]\s*["']([a-z0-9-]+)["']/g)) {
+    for (const match of code.matchAll(
+      /(?:\bwxIcon|iconStart|iconEnd)\s*[=:]\s*["']([a-z0-9-]+)["']/g,
+    )) {
       used.add(match[1]);
     }
   }
@@ -29,7 +31,9 @@ function iconNames(files: string[]): Set<string> {
 }
 
 // Paths from the repository root, where `ng test ui` runs.
-const all = ['src', 'chart', 'data-table'].flatMap((dir) => sources(join(process.cwd(), 'projects/ui', dir)));
+const all = ['src', 'chart', 'data-table'].flatMap((dir) =>
+  sources(join(process.cwd(), 'projects/ui', dir)),
+);
 const isStory = (file: string) => file.endsWith('.stories.ts') || file.includes('/playground/');
 
 describe('icons by name', () => {

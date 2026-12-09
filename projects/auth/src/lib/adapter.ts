@@ -50,12 +50,18 @@ export interface AuthError {
 export type AuthStep =
   | { readonly step: 'signed_in' }
   | { readonly step: 'confirm_sign_up'; readonly destination?: string }
-  | { readonly step: 'mfa'; readonly method: 'totp' | 'sms' | 'email'; readonly destination?: string }
+  | {
+      readonly step: 'mfa';
+      readonly method: 'totp' | 'sms' | 'email';
+      readonly destination?: string;
+    }
   | { readonly step: 'new_password'; readonly hint?: string }
   | { readonly step: 'sign_in' }
   | { readonly step: 'reset_code_sent'; readonly destination?: string };
 
-export type AdapterResult<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: AuthError };
+export type AdapterResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: AuthError };
 
 /** Token for the API and when it expires (milliseconds since epoch). */
 export interface AccessToken {
@@ -76,11 +82,22 @@ export interface AuthAdapter {
   session(): Promise<AdapterResult<AuthUser | null>>;
   /** Access token for the API, or null if there is no session. */
   accessToken(): Promise<AdapterResult<AccessToken | null>>;
-  signIn(input: { readonly email: string; readonly password: string }): Promise<AdapterResult<AuthStep>>;
-  signUp(input: { readonly email: string; readonly password: string }): Promise<AdapterResult<AuthStep>>;
+  signIn(input: {
+    readonly email: string;
+    readonly password: string;
+  }): Promise<AdapterResult<AuthStep>>;
+  signUp(input: {
+    readonly email: string;
+    readonly password: string;
+  }): Promise<AdapterResult<AuthStep>>;
   signOut(): Promise<AdapterResult<void>>;
-  confirmSignUp?(input: { readonly email: string; readonly code: string }): Promise<AdapterResult<AuthStep>>;
-  respond?(input: { readonly code: string } | { readonly newPassword: string }): Promise<AdapterResult<AuthStep>>;
+  confirmSignUp?(input: {
+    readonly email: string;
+    readonly code: string;
+  }): Promise<AdapterResult<AuthStep>>;
+  respond?(
+    input: { readonly code: string } | { readonly newPassword: string },
+  ): Promise<AdapterResult<AuthStep>>;
   forgotPassword?(input: { readonly email: string }): Promise<AdapterResult<AuthStep>>;
   resetPassword?(input: {
     readonly email: string;
@@ -89,8 +106,11 @@ export interface AuthAdapter {
   }): Promise<AdapterResult<AuthStep>>;
 }
 
-export const authFailure = (code: string, message: string, extra: Omit<AuthError, 'code' | 'message'> = {}) =>
-  ({ ok: false, error: { code, message, ...extra } }) as const;
+export const authFailure = (
+  code: string,
+  message: string,
+  extra: Omit<AuthError, 'code' | 'message'> = {},
+) => ({ ok: false, error: { code, message, ...extra } }) as const;
 
 /** Reads `exp` from a JWT without verifying it (the API verifies it): only used to know when to refresh it. */
 export function jwtExpiry(token: string): number | null {
@@ -108,7 +128,12 @@ function jwtClaim(token: string, name: string): unknown {
   const payload = token.split('.')[1];
   if (!payload) return undefined;
   try {
-    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(payload.length / 4) * 4, '='));
+    const json = atob(
+      payload
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .padEnd(Math.ceil(payload.length / 4) * 4, '='),
+    );
     const claims: unknown = JSON.parse(json);
     return typeof claims === 'object' && claims !== null ? Reflect.get(claims, name) : undefined;
   } catch {

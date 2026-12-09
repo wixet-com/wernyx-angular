@@ -5,7 +5,11 @@ import {
   type Meta,
   type StoryObj,
 } from '@storybook/angular-vite';
-import { CursorOrdersTable, LocalOrdersTable, ServerOrdersTable } from '../src/lib/playground/orders-table';
+import {
+  CursorOrdersTable,
+  LocalOrdersTable,
+  ServerOrdersTable,
+} from '../src/lib/playground/orders-table';
 
 /**
  * wx-data-table (TanStack Table): sorting and filtering from the headers (text, number,

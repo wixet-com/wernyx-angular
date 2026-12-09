@@ -7,7 +7,12 @@ import { WxDatePresets } from '@wixet/ui';
 import { normalizeRange, type WxDateRange } from '@wixet/ui';
 import { WxField } from '@wixet/ui';
 import { WxInput } from '@wixet/ui';
-import { textFitsLength, type WxFilterOption, type WxFilterType, type WxNumberRange } from './data-table-filters';
+import {
+  textFitsLength,
+  type WxFilterOption,
+  type WxFilterType,
+  type WxNumberRange,
+} from './data-table-filters';
 
 let nextId = 0;
 
@@ -40,7 +45,11 @@ const CHOICE_INPUT = 'size-4 shrink-0 cursor-pointer accent-primary';
           (keydown.enter)="confirm($event)"
         />
         @if (lengthHint(); as min) {
-          <p [id]="hintId" class="m-0 mt-2 text-xs" [class]="textInvalid() ? 'text-danger' : 'text-fg-muted'">
+          <p
+            [id]="hintId"
+            class="m-0 mt-2 text-xs"
+            [class]="textInvalid() ? 'text-danger' : 'text-fg-muted'"
+          >
             {{ 'ui.table.minLength' | t: { count: min } }}
           </p>
         }
@@ -171,14 +180,18 @@ export class WxFilterEditor {
     { key: 'ui.table.no', value: false },
   ] as const;
 
-  protected readonly text = computed(() => (typeof this.value() === 'string' ? (this.value() as string) : ''));
+  protected readonly text = computed(() =>
+    typeof this.value() === 'string' ? (this.value() as string) : '',
+  );
   /** Minimum worth telling the user about (one character goes without saying). */
   protected readonly lengthHint = computed(() => {
     const min = this.minLength();
     return min !== undefined && min > 1 ? min : null;
   });
   protected readonly textInvalid = computed(
-    () => this.type() === 'text' && !textFitsLength(this.text(), { minLength: this.minLength(), maxLength: this.maxLength() }),
+    () =>
+      this.type() === 'text' &&
+      !textFitsLength(this.text(), { minLength: this.minLength(), maxLength: this.maxLength() }),
   );
   protected readonly range = computed<WxNumberRange>(() =>
     Array.isArray(this.value()) ? (this.value() as WxNumberRange) : [null, null],

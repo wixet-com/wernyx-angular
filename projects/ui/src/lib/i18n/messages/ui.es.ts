@@ -162,10 +162,12 @@ export const WX_ES: Translation<typeof WX_EN> = {
         invalidCode: 'Código incorrecto o caducado.',
         rateLimited: 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
         unavailable: 'El servicio de acceso no está disponible. Inténtalo más tarde.',
-        unsupportedStep: 'Tu cuenta necesita un paso que esta aplicación no admite. Contacta con soporte.',
+        unsupportedStep:
+          'Tu cuenta necesita un paso que esta aplicación no admite. Contacta con soporte.',
         notAvailable: 'Esta opción no está disponible.',
         invalid: 'Revisa los datos y vuelve a intentarlo.',
-        notReady: 'La configuración de acceso aún no está disponible. Inténtalo de nuevo en unos instantes.',
+        notReady:
+          'La configuración de acceso aún no está disponible. Inténtalo de nuevo en unos instantes.',
         generic: 'Algo ha fallado. Vuelve a intentarlo.',
       },
     },

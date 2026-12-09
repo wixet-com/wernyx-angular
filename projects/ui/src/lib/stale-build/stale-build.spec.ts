@@ -16,13 +16,17 @@ function memoryStorage(): Storage {
   };
 }
 
-const missingChunk = new TypeError('Failed to fetch dynamically imported module: https://app.test/products-page-AB12.js');
+const missingChunk = new TypeError(
+  'Failed to fetch dynamically imported module: https://app.test/products-page-AB12.js',
+);
 const navigation = (error: unknown) => new NavigationError(1, '/products?sort=name', error);
 
 describe('reload on a stale build', () => {
   it('recognizes a missing chunk in every browser, and nothing else', () => {
     expect(isStaleBuildError(missingChunk)).toBe(true);
-    expect(isStaleBuildError(new TypeError('error loading dynamically imported module: x.js'))).toBe(true);
+    expect(
+      isStaleBuildError(new TypeError('error loading dynamically imported module: x.js')),
+    ).toBe(true);
     expect(isStaleBuildError(new TypeError('Importing a module script failed.'))).toBe(true);
     expect(isStaleBuildError(new Error('Cannot read properties of undefined'))).toBe(false);
   });

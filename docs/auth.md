@@ -9,9 +9,9 @@ providers: [
     onIdentityChange: injectApiCacheReset(),
   })),
   provideAuthNavigation({ homePath: '/products' }),
-  provideApiCredentials(() => inject(WixetAuth)),   // @wixet/api asks here for the token
-  provideWxAuth(() => inject(WixetAuth)),           // <wx-sign-in> from @wixet/ui
-]
+  provideApiCredentials(() => inject(WixetAuth)), // @wixet/api asks here for the token
+  provideWxAuth(() => inject(WixetAuth)), // <wx-sign-in> from @wixet/ui
+];
 ```
 
 ## `WixetAuth`
@@ -50,11 +50,11 @@ Guards decide what is shown; the API protects the data.
 
 ```ts
 betterAuthAdapter({
-  baseURL: `${location.origin}/auth`,     // where Better Auth's /api/auth is served
-  passwordPolicy: { min: 8, max: 128 },   // the server's (it cannot be queried)
+  baseURL: `${location.origin}/auth`, // where Better Auth's /api/auth is served
+  passwordPolicy: { min: 8, max: 128 }, // the server's (it cannot be queried)
   signUp: true,
   signUpName: (email) => email.split('@')[0],
-})
+});
 ```
 
 - Session in Better Auth's HttpOnly cookie; the app sees no secrets.

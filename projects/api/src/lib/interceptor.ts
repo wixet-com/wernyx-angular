@@ -21,7 +21,11 @@ export const API_ENDPOINT = new InjectionToken<ApiEndpoint>('@wixet/api: endpoin
 
 /** Does this request go to the API? Only those carry the token and are translated to `ApiError`. */
 export function isApiRequest(url: string, endpoint: ApiEndpoint): boolean {
-  return url === endpoint.prefix || url.startsWith(`${endpoint.prefix}/`) || url.startsWith(`${endpoint.prefix}?`);
+  return (
+    url === endpoint.prefix ||
+    url.startsWith(`${endpoint.prefix}/`) ||
+    url.startsWith(`${endpoint.prefix}?`)
+  );
 }
 
 /** `/api/products` → `https://api.example.com/products` (or unchanged if the API is on the same origin). */

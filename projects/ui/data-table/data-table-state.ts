@@ -217,8 +217,14 @@ export function injectDataTable<T extends RowData>(
   }
   const pageSize = options.pageSize ?? contract?.defaultLimit ?? 25;
   const requestedPageSizes = options.pageSizes ?? [10, 25, 50, 100];
-  if (contract && (!contract.isLimit(pageSize) || (options.pageSizes && requestedPageSizes.some((size) => !contract.isLimit(size))))) {
-    throw new Error('[wx-data-table] listContract: pageSize and pageSizes must respect the listing limit.');
+  if (
+    contract &&
+    (!contract.isLimit(pageSize) ||
+      (options.pageSizes && requestedPageSizes.some((size) => !contract.isLimit(size))))
+  ) {
+    throw new Error(
+      '[wx-data-table] listContract: pageSize and pageSizes must respect the listing limit.',
+    );
   }
   const pageSizes = contract
     ? [...new Set([pageSize, ...requestedPageSizes.filter((size) => contract.isLimit(size))])]
@@ -226,7 +232,10 @@ export function injectDataTable<T extends RowData>(
 
   const columnsSource = options.columns;
   const columns = computed(() =>
-    withListContract(withFilterFns(isSignal(columnsSource) ? columnsSource() : columnsSource), contract),
+    withListContract(
+      withFilterFns(isSignal(columnsSource) ? columnsSource() : columnsSource),
+      contract,
+    ),
   );
   const filterTypes = computed(() => {
     const types = new Map<string, WxFilterType>();
@@ -259,12 +268,22 @@ export function injectDataTable<T extends RowData>(
 
   // ---------- State ----------
   const sorting = signal<SortingState>(
-    limitSorting(hasUrlState ? initialUrl!.sorting : (options.initialSorting ?? (contract
-      ? [{ id: contract.defaultSort, desc: contract.defaultDirection === 'desc' }]
-      : [])), contract),
+    limitSorting(
+      hasUrlState
+        ? initialUrl!.sorting
+        : (options.initialSorting ??
+            (contract
+              ? [{ id: contract.defaultSort, desc: contract.defaultDirection === 'desc' }]
+              : [])),
+      contract,
+    ),
   );
   const filters = signal<ColumnFiltersState>(
-    normalizeContractFilters(hasUrlState ? initialUrl!.filters : (options.initialFilters ?? []), filterTypes(), contract),
+    normalizeContractFilters(
+      hasUrlState ? initialUrl!.filters : (options.initialFilters ?? []),
+      filterTypes(),
+      contract,
+    ),
   );
   const pagination = signal<PaginationState>({
     pageIndex: paging === 'cursor' ? 0 : (initialUrl?.pageIndex ?? 0),
@@ -317,15 +336,21 @@ export function injectDataTable<T extends RowData>(
     },
     onColumnFiltersChange: contract
       ? (updater) => {
-          filters.set(normalizeContractFilters(functionalUpdate(updater, filters()), filterTypes(), contract));
+          filters.set(
+            normalizeContractFilters(functionalUpdate(updater, filters()), filterTypes(), contract),
+          );
           resetPage();
         }
       : update(filters, resetPage),
     onPaginationChange: contract
-      ? (updater) => pagination.update((old) => {
-          const next = functionalUpdate(updater, old);
-          return { ...next, pageSize: contract.isLimit(next.pageSize) ? next.pageSize : pageSize };
-        })
+      ? (updater) =>
+          pagination.update((old) => {
+            const next = functionalUpdate(updater, old);
+            return {
+              ...next,
+              pageSize: contract.isLimit(next.pageSize) ? next.pageSize : pageSize,
+            };
+          })
       : update(pagination),
     onRowSelectionChange: update(rowSelection),
     onColumnVisibilityChange: update(columnVisibility),
@@ -487,9 +512,13 @@ function withListContract<T extends RowData>(
     const filterKind = id ? contract.filters[id] : undefined;
     const type = column.meta?.filter?.type;
     // 'boolean' → checkbox; 'contains' → text (substring); the rest is equality → list of options.
-    const supportedType = filterKind === 'boolean' ? 'boolean' : filterKind === 'contains' ? 'text' : 'select';
+    const supportedType =
+      filterKind === 'boolean' ? 'boolean' : filterKind === 'contains' ? 'text' : 'select';
     // The numeric range editor is not equality. We do not reinterpret its value as an equality filter.
-    const supportsFilter = !!filterKind && filterKind !== 'number' && type === supportedType &&
+    const supportsFilter =
+      !!filterKind &&
+      filterKind !== 'number' &&
+      type === supportedType &&
       (type !== 'select' || !!column.meta?.filter?.options?.length);
     const metaWithoutFilter = { ...column.meta };
     delete metaWithoutFilter.filter;
@@ -510,7 +539,10 @@ function withListContract<T extends RowData>(
 }
 
 /** The stricter of the column's bounds and the API's. */
-function withLengths(filter: WxColumnFilter, lengths: { readonly min: number; readonly max: number }): WxColumnFilter {
+function withLengths(
+  filter: WxColumnFilter,
+  lengths: { readonly min: number; readonly max: number },
+): WxColumnFilter {
   const minLength = Math.max(filter.minLength ?? 1, lengths.min);
   const maxLength = Math.min(filter.maxLength ?? Number.POSITIVE_INFINITY, lengths.max);
   return { ...filter, minLength, ...(Number.isFinite(maxLength) ? { maxLength } : {}) };

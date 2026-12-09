@@ -23,12 +23,12 @@ Responses are still never validated at runtime, and there is still no zod (point
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Keep server-only validation | One round trip and a late, generic message for the most common mistakes |
-| Hand-written Angular validators (`maxLength(p.name, 100)`) | Copies the contract's limits by hand; they drift when the API changes and nothing fails |
-| Generate zod for request bodies (`validateStandardSchema`) | Brings back the dependency 0005 removed (tens of KB) for a handful of numbers |
-| Angular's built-in `minLength`/`maxLength`/`email` | They count UTF-16 units, do not trim and use a stricter email pattern, so they could reject what the server accepts |
+| Alternative                                                | Why not                                                                                                                                   |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Keep server-only validation                                | One round trip and a late, generic message for the most common mistakes                                                                   |
+| Hand-written Angular validators (`maxLength(p.name, 100)`) | Copies the contract's limits by hand; they drift when the API changes and nothing fails                                                   |
+| Generate zod for request bodies (`validateStandardSchema`) | Brings back the dependency 0005 removed (tens of KB) for a handful of numbers                                                             |
+| Angular's built-in `minLength`/`maxLength`/`email`         | They count UTF-16 units, do not trim and use a stricter email pattern, so they could reject what the server accepts                       |
 | Validate every keyword (`pattern`, `enum`, nested objects) | Regex dialects differ between JSON Schema and JavaScript, and controls already constrain enums; the cost is not worth it for basic checks |
 
 ## Consequences

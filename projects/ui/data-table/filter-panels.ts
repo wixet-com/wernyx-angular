@@ -52,7 +52,9 @@ function finish(type: WxFilterType, value: unknown): unknown {
         <button wxButton type="button" appearance="ghost" (click)="ref.close({ value: null })">
           {{ 'ui.date.clear' | t }}
         </button>
-        <button wxButton type="button" [disabled]="!valid()" (click)="apply()">{{ 'ui.date.apply' | t }}</button>
+        <button wxButton type="button" [disabled]="!valid()" (click)="apply()">
+          {{ 'ui.date.apply' | t }}
+        </button>
       </div>
     </wx-popover>
   `,
@@ -98,7 +100,9 @@ export class WxFilterPopover {
         <button wxButton type="button" appearance="ghost" (click)="ref.close({ filters: [] })">
           {{ 'ui.table.clearFilters' | t }}
         </button>
-        <button wxButton type="button" [disabled]="!valid()" (click)="apply()">{{ 'ui.date.apply' | t }}</button>
+        <button wxButton type="button" [disabled]="!valid()" (click)="apply()">
+          {{ 'ui.date.apply' | t }}
+        </button>
       </div>
     </wx-popover>
   `,
@@ -110,7 +114,9 @@ export class WxFiltersPanel {
     Object.fromEntries(this.fields.map((field) => [field.id, field.value])),
   );
 
-  protected readonly valid = computed(() => this.fields.every((field) => canApply(field, this.values()[field.id])));
+  protected readonly valid = computed(() =>
+    this.fields.every((field) => canApply(field, this.values()[field.id])),
+  );
 
   protected set(id: string, value: unknown): void {
     this.values.update((values) => ({ ...values, [id]: value }));

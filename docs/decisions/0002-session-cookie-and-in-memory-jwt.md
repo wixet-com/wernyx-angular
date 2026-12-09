@@ -19,12 +19,12 @@
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Store the JWT in `localStorage` | Any XSS can read it and it survives the tab; nothing requires persistence since the cookie can mint a new one |
-| A BFF that turns the cookie into a token server-side | One more service to deploy for each app; the cookie + short JWT gives a comparable exposure with Better Auth |
-| RS256 tokens | Only needed for the AWS API Gateway validator, which `wx-api` no longer relies on; EdDSA is Better Auth's default |
-| Call the provider SDK directly from components | Ties every screen to one provider |
+| Alternative                                          | Why not                                                                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Store the JWT in `localStorage`                      | Any XSS can read it and it survives the tab; nothing requires persistence since the cookie can mint a new one     |
+| A BFF that turns the cookie into a token server-side | One more service to deploy for each app; the cookie + short JWT gives a comparable exposure with Better Auth      |
+| RS256 tokens                                         | Only needed for the AWS API Gateway validator, which `wx-api` no longer relies on; EdDSA is Better Auth's default |
+| Call the provider SDK directly from components       | Ties every screen to one provider                                                                                 |
 
 ## Consequences
 

@@ -24,21 +24,30 @@ type Options = Readonly<Record<string, unknown>>;
 type OptionValue<Key> = Key extends 'true' | 'false' ? boolean : Key;
 
 /** Options a style function accepts, from its `variants`. */
-export type VariantProps<V> = { readonly [Name in keyof V]?: OptionValue<Extract<keyof V[Name], string>> };
+export type VariantProps<V> = {
+  readonly [Name in keyof V]?: OptionValue<Extract<keyof V[Name], string>>;
+};
 
 /** Variant name and value key in effect, in declaration order. */
-function selection(variants: Options, defaults: Options | undefined, props: Options | undefined): Map<string, string> {
+function selection(
+  variants: Options,
+  defaults: Options | undefined,
+  props: Options | undefined,
+): Map<string, string> {
   const selected = new Map<string, string>();
   for (const [name, values] of Object.entries(variants)) {
     let value = props?.[name] ?? defaults?.[name];
-    if (value === undefined && typeof values === 'object' && values !== null && 'false' in values) value = false;
+    if (value === undefined && typeof values === 'object' && values !== null && 'false' in values)
+      value = false;
     if (typeof value === 'string' || typeof value === 'boolean') selected.set(name, String(value));
   }
   return selected;
 }
 
 function own(record: unknown, key: string): unknown {
-  return typeof record === 'object' && record !== null && Object.hasOwn(record, key) ? Reflect.get(record, key) : undefined;
+  return typeof record === 'object' && record !== null && Object.hasOwn(record, key)
+    ? Reflect.get(record, key)
+    : undefined;
 }
 
 function push(classes: string[], value: unknown): void {
@@ -54,7 +63,9 @@ function join(classes: readonly string[]): string {
 }
 
 /** Styles of an element: `base`, then each option's classes, then the matching combinations. */
-export function variants<const V extends Readonly<Record<string, Readonly<Record<string, ClassValue>>>>>(config: {
+export function variants<
+  const V extends Readonly<Record<string, Readonly<Record<string, ClassValue>>>>,
+>(config: {
   readonly base?: ClassValue;
   readonly variants: V;
   readonly defaultVariants?: VariantProps<V>;
@@ -84,7 +95,9 @@ export function variants<const V extends Readonly<Record<string, Readonly<Record
  */
 export function slotVariants<
   const S extends Readonly<Record<string, ClassValue>>,
-  const V extends Readonly<Record<string, Readonly<Record<string, Readonly<Partial<Record<keyof S, ClassValue>>>>>>>,
+  const V extends Readonly<
+    Record<string, Readonly<Record<string, Readonly<Partial<Record<keyof S, ClassValue>>>>>>
+  >,
 >(config: {
   readonly slots: S;
   readonly variants: V;
@@ -96,7 +109,8 @@ export function slotVariants<
     for (const [slot, base] of Object.entries(config.slots)) {
       const classes: string[] = [];
       push(classes, base);
-      for (const [name, key] of selected) push(classes, own(own(own(config.variants, name), key), slot));
+      for (const [name, key] of selected)
+        push(classes, own(own(own(config.variants, name), key), slot));
       const value = join(classes);
       result[slot] = () => value;
     }

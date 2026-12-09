@@ -39,7 +39,10 @@ describe('API interceptor', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('resolves the prefix against baseUrl and adds the token', async () => {
-    const { http, backend } = setup({ baseUrl: 'https://api.example.com/', credentials: fakeCredentials(['t1']) });
+    const { http, backend } = setup({
+      baseUrl: 'https://api.example.com/',
+      credentials: fakeCredentials(['t1']),
+    });
     const response = firstValueFrom(http.get('/api/products', { params: { limit: 5 } }));
     await settle();
     const request = backend.expectOne('https://api.example.com/products?limit=5');
@@ -79,10 +82,12 @@ describe('API interceptor', () => {
     const { http, backend } = setup({ credentials });
     const response = firstValueFrom(http.post('/api/products', { name: 'x' }));
     await settle();
-    backend.expectOne('/api/products').flush(
-      { code: 'unauthorized', message: 'Unauthorized' },
-      { status: 401, statusText: 'Unauthorized' },
-    );
+    backend
+      .expectOne('/api/products')
+      .flush(
+        { code: 'unauthorized', message: 'Unauthorized' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     await settle();
     const retry = backend.expectOne('/api/products');
     expect(retry.request.headers.get('Authorization')).toBe('Bearer new');
@@ -97,9 +102,19 @@ describe('API interceptor', () => {
     const { http, backend } = setup({ credentials });
     const response = firstValueFrom(http.get('/api/me'));
     await settle();
-    backend.expectOne('/api/me').flush({ code: 'unauthorized', message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/me')
+      .flush(
+        { code: 'unauthorized', message: 'Unauthorized' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     await settle();
-    backend.expectOne('/api/me').flush({ code: 'unauthorized', message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/me')
+      .flush(
+        { code: 'unauthorized', message: 'Unauthorized' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     const error = await response.catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 401, code: 'unauthorized' });
@@ -111,7 +126,12 @@ describe('API interceptor', () => {
     const { http, backend } = setup({ credentials });
     const response = firstValueFrom(http.get('/api/me'));
     await settle();
-    backend.expectOne('/api/me').flush({ code: 'unauthorized', message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+    backend
+      .expectOne('/api/me')
+      .flush(
+        { code: 'unauthorized', message: 'Unauthorized' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
     await expect(response).rejects.toMatchObject({ code: 'unauthorized' });
     await settle();
     backend.verify();
@@ -122,7 +142,11 @@ describe('API interceptor', () => {
     const { http, backend } = setup();
     const response = firstValueFrom(http.post('/api/products', {}));
     backend.expectOne('/api/products').flush(
-      { code: 'validation_error', message: 'Invalid input', errors: { name: [{ code: 'length', message: 'Invalid length' }] } },
+      {
+        code: 'validation_error',
+        message: 'Invalid input',
+        errors: { name: [{ code: 'length', message: 'Invalid length' }] },
+      },
       { status: 422, statusText: 'Unprocessable Entity', headers: { 'x-request-id': 'req-1' } },
     );
     const error = await response.catch((caught: unknown) => caught);
@@ -139,19 +163,31 @@ describe('API interceptor', () => {
   it('a response without the common format is marked as unexpected, without inventing the code', async () => {
     const { http, backend } = setup();
     const response = firstValueFrom(http.get('/api/products'));
-    backend.expectOne('/api/products').flush('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' });
-    await expect(response).rejects.toMatchObject({ status: 502, code: 'unexpected_response', retryable: true });
+    backend
+      .expectOne('/api/products')
+      .flush('<html>Bad gateway</html>', { status: 502, statusText: 'Bad Gateway' });
+    await expect(response).rejects.toMatchObject({
+      status: 502,
+      code: 'unexpected_response',
+      retryable: true,
+    });
   });
 
   it('a network failure is network_error and can be retried', async () => {
     const { http, backend } = setup();
     const response = firstValueFrom(http.get('/api/products'));
     backend.expectOne('/api/products').error(new ProgressEvent('error'));
-    await expect(response).rejects.toMatchObject({ status: 0, code: 'network_error', retryable: true });
+    await expect(response).rejects.toMatchObject({
+      status: 0,
+      code: 'network_error',
+      retryable: true,
+    });
   });
 
   it('rejects configurations that would leak data', () => {
-    expect(() => provideWixetApi({ baseUrl: 'https://user:pass@api.example.com' })).toThrow(/credentials/);
+    expect(() => provideWixetApi({ baseUrl: 'https://user:pass@api.example.com' })).toThrow(
+      /credentials/,
+    );
     expect(() => provideWixetApi({ prefix: 'api' })).toThrow(/prefix/);
   });
 });

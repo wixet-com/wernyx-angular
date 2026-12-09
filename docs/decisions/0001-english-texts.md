@@ -16,11 +16,11 @@ The libraries were brought over from an earlier project written in Spanish: comm
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Keep Spanish | Inconsistent with `wx-api`; hinders adoption and external contributions |
-| Translate only the code, leave the guides for later | Leaves the repository in two languages in the meantime |
-| Drop the Spanish dictionaries | Spanish is a supported product language, not a documentation choice |
+| Alternative                                         | Why not                                                                 |
+| --------------------------------------------------- | ----------------------------------------------------------------------- |
+| Keep Spanish                                        | Inconsistent with `wx-api`; hinders adoption and external contributions |
+| Translate only the code, leave the guides for later | Leaves the repository in two languages in the meantime                  |
+| Drop the Spanish dictionaries                       | Spanish is a supported product language, not a documentation choice     |
 
 ## Consequences
 

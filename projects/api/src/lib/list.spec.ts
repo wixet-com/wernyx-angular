@@ -18,7 +18,9 @@ const listProductsQuery: ListQuery<ListProductsParams> = {
 };
 
 describe('list contract from the generated description', () => {
-  const contract = listContract(listProductsQuery, { filters: { name: 'contains', active: 'boolean' } });
+  const contract = listContract(listProductsQuery, {
+    filters: { name: 'contains', active: 'boolean' },
+  });
 
   it('reads sorting, bounds and default values', () => {
     expect(contract).toMatchObject({
@@ -40,11 +42,15 @@ describe('list contract from the generated description', () => {
 
   it('fails at startup if a filter the list does not have is declared', () => {
     // @ts-expect-error: `price` is not a list parameter
-    expect(() => listContract(listProductsQuery, { filters: { price: 'equals' } })).toThrow(/price/);
+    expect(() => listContract(listProductsQuery, { filters: { price: 'equals' } })).toThrow(
+      /price/,
+    );
   });
 
   it('fails if the filter kind does not match the contract', () => {
-    expect(() => listContract(listProductsQuery, { filters: { active: 'contains' } })).toThrow(/active/);
+    expect(() => listContract(listProductsQuery, { filters: { active: 'contains' } })).toThrow(
+      /active/,
+    );
     expect(() => listContract(listProductsQuery, { filters: { name: 'boolean' } })).toThrow(/name/);
   });
 
@@ -71,19 +77,40 @@ describe('list contract from the generated description', () => {
       limit: { min: 1, max: 100, default: 20 },
       sort: { values: ['id', 'first_name', 'last_name'], default: 'id' },
       direction: { default: 'desc' },
-      params: { first_name: { type: 'string', minLength: 3, maxLength: 100 }, last_name: { type: 'string', minLength: 3, maxLength: 100 } },
+      params: {
+        first_name: { type: 'string', minLength: 3, maxLength: 100 },
+        last_name: { type: 'string', minLength: 3, maxLength: 100 },
+      },
     };
-    const users = listContract(listUsersQuery, { filters: { first_name: 'contains', last_name: 'contains' } });
-    expect(users.filterLengths).toEqual({ first_name: { min: 3, max: 100 }, last_name: { min: 3, max: 100 } });
+    const users = listContract(listUsersQuery, {
+      filters: { first_name: 'contains', last_name: 'contains' },
+    });
+    expect(users.filterLengths).toEqual({
+      first_name: { min: 3, max: 100 },
+      last_name: { min: 3, max: 100 },
+    });
     expect(contract.filterLengths).toEqual({ name: { min: 1, max: 100 } });
 
-    const request = (filters: Record<string, unknown>) => ({ sorting: [], filters, pageSize: 20, cursor: null });
-    expect(listParams(request({ first_name: ' an ', last_name: 'Gómez' }), users)).toEqual({
-      limit: 20, sort: 'id', direction: 'desc', last_name: 'Gómez',
+    const request = (filters: Record<string, unknown>) => ({
+      sorting: [],
+      filters,
+      pageSize: 20,
+      cursor: null,
     });
-    expect(listParams(request({ first_name: 'x'.repeat(101) }), users)).not.toHaveProperty('first_name');
+    expect(listParams(request({ first_name: ' an ', last_name: 'Gómez' }), users)).toEqual({
+      limit: 20,
+      sort: 'id',
+      direction: 'desc',
+      last_name: 'Gómez',
+    });
+    expect(listParams(request({ first_name: 'x'.repeat(101) }), users)).not.toHaveProperty(
+      'first_name',
+    );
     // Characters, not UTF-16 units: three emoji are three characters.
-    expect(listParams(request({ first_name: '😀😀😀' }), users)).toHaveProperty('first_name', '😀😀😀');
+    expect(listParams(request({ first_name: '😀😀😀' }), users)).toHaveProperty(
+      'first_name',
+      '😀😀😀',
+    );
   });
 
   it('fails at startup if the description is inconsistent', () => {
@@ -95,10 +122,16 @@ describe('list contract from the generated description', () => {
   });
 
   it('the description must cover every parameter the generated type has', () => {
-    // @ts-expect-error: `active` is missing; a regenerated type with a new filter fails to compile
-    const incomplete: ListQuery<ListProductsParams> = { ...listProductsQuery, params: { name: { type: 'string' } } };
-    // @ts-expect-error: `price` is not a sort value of the generated type
-    const unknownSort: ListQuery<ListProductsParams> = { ...listProductsQuery, sort: { values: ['price'], default: 'id' } };
+    const incomplete: ListQuery<ListProductsParams> = {
+      ...listProductsQuery,
+      // @ts-expect-error: `active` is missing; a regenerated type with a new filter fails to compile
+      params: { name: { type: 'string' } },
+    };
+    const unknownSort: ListQuery<ListProductsParams> = {
+      ...listProductsQuery,
+      // @ts-expect-error: `price` is not a sort value of the generated type
+      sort: { values: ['price'], default: 'id' },
+    };
     expect([incomplete, unknownSort]).toHaveLength(2);
   });
 
@@ -106,18 +139,30 @@ describe('list contract from the generated description', () => {
     expect(
       listParams(
         {
-          sorting: [{ id: 'price', desc: true }, { id: 'name', desc: false }],
+          sorting: [
+            { id: 'price', desc: true },
+            { id: 'name', desc: false },
+          ],
           filters: { name: '  lámpara ', active: false, price: '10', empty: '' },
           pageSize: 500,
           cursor: 'c1',
         },
         contract,
       ),
-    ).toEqual({ limit: 20, sort: 'name', direction: 'asc', after: 'c1', name: 'lámpara', active: false });
+    ).toEqual({
+      limit: 20,
+      sort: 'name',
+      direction: 'asc',
+      after: 'c1',
+      name: 'lámpara',
+      active: false,
+    });
   });
 
   it('without sorting uses the contract one and does not send empty filters', () => {
-    expect(listParams({ sorting: [], filters: { name: '   ' }, pageSize: 50, cursor: null }, contract)).toEqual({
+    expect(
+      listParams({ sorting: [], filters: { name: '   ' }, pageSize: 50, cursor: null }, contract),
+    ).toEqual({
       limit: 50,
       sort: 'id',
       direction: 'desc',

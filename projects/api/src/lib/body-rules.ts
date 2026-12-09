@@ -68,7 +68,10 @@ export type BodyRules<T extends object> = { readonly [K in keyof T & string]-?: 
  * A string field with `minLength >= 1` cannot be blank, even when it is optional (a `PATCH` body): if it
  * is sent, it must have a value.
  */
-export function bodyRules<T extends object>(path: SchemaPathTree<T>, rules: NoInfer<BodyRules<T>>): void {
+export function bodyRules<T extends object>(
+  path: SchemaPathTree<T>,
+  rules: NoInfer<BodyRules<T>>,
+): void {
   for (const [key, rule] of Object.entries<BodyRule>(rules)) {
     const field: unknown = Reflect.get(path, key);
     // A field the contract has but the form does not edit.
@@ -87,18 +90,27 @@ function applyRule(path: ChildPath, rule: BodyRule): void {
   }
 }
 
-function stringIssue(value: unknown, rule: StringBodyRule, notBlank: boolean): ValidationError.WithoutFieldTree | undefined {
+function stringIssue(
+  value: unknown,
+  rule: StringBodyRule,
+  notBlank: boolean,
+): ValidationError.WithoutFieldTree | undefined {
   if (typeof value !== 'string' || value === '') return undefined; // `''` is `required`'s case.
   const text = value.trim();
   if (text === '') return notBlank ? requiredError() : undefined;
   const length = [...text].length;
-  if (rule.minLength !== undefined && length < rule.minLength) return minLengthError(rule.minLength);
-  if (rule.maxLength !== undefined && length > rule.maxLength) return maxLengthError(rule.maxLength);
+  if (rule.minLength !== undefined && length < rule.minLength)
+    return minLengthError(rule.minLength);
+  if (rule.maxLength !== undefined && length > rule.maxLength)
+    return maxLengthError(rule.maxLength);
   if (rule.format === 'email' && !/^[^\s@]+@[^\s@]+$/.test(text)) return emailError();
   return undefined;
 }
 
-function numberIssue(value: unknown, rule: NumberBodyRule): ValidationError.WithoutFieldTree | undefined {
+function numberIssue(
+  value: unknown,
+  rule: NumberBodyRule,
+): ValidationError.WithoutFieldTree | undefined {
   if (typeof value !== 'number' || Number.isNaN(value)) return undefined;
   if (rule.minimum !== undefined && value < rule.minimum) return minError(rule.minimum);
   if (rule.maximum !== undefined && value > rule.maximum) return maxError(rule.maximum);

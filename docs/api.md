@@ -34,9 +34,9 @@ pnpm api:outdated                    # openapi.json matches the API's own contra
 
 ```ts
 providers: [
-  provideWixetApi({ baseUrl: environment.apiUrl }),     // without baseUrl: same origin (/api/...)
-  provideApiCredentials(() => inject(WixetAuth)),       // who provides the token
-]
+  provideWixetApi({ baseUrl: environment.apiUrl }), // without baseUrl: same origin (/api/...)
+  provideApiCredentials(() => inject(WixetAuth)), // who provides the token
+];
 ```
 
 `provideWixetApi` registers `HttpClient` (with `fetch`) and TanStack Query with a sensible `QueryClient` (30 s `staleTime`, retries only for transient errors, no retries for mutations). It accepts its own `interceptors` (they run first) and its own `queryClient`.

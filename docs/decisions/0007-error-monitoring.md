@@ -24,19 +24,19 @@ An error in a user's browser was invisible: Angular logs it to that browser's co
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Call Sentry directly from the app, without a port | Every app would repeat the handler, the queue and the API context, and changing provider would mean touching every call site instead of one file |
-| The Sentry adapter in the library (`@wixet/monitoring/sentry`, SDK as an optional peer) | Ties the library's releases to one vendor's SDK and its breaking majors; the app is where the provider is chosen |
-| The adapter as its own package (`@wixet/monitoring-sentry`) | One more package to version and publish for about a hundred lines; still tied to the SDK's majors |
-| Put the port in `@wixet/ui` | It is not a UI concern, and `@sentry/browser` would become a peer of the component library |
-| `@sentry/angular` | Its `ErrorHandler` and tracing are not needed here, and its Angular peer range would block upgrades |
-| OpenTelemetry in the browser, to the same collector as wx-api | Heavier SDK, browser error support still maturing, and no issue grouping or alerts by itself |
-| An own endpoint (`sendBeacon`) | Needs a backend that stores, groups and shows errors; that is what Sentry or GlitchTip already are |
-| Report every `ApiError` | `4xx` answers are expected (validation, conflict, not found) and offline users produce `network_error`: noise that hides real failures |
-| Sentry's own global handlers | They would report each error a second time next to Angular's listeners |
-| Session replay and browser tracing | Bundle size and privacy for little gain over the API's own traces; can be added per app |
-| Runtime configuration (`config.json`) for the DSN | One more request at start-up; the release must match the uploaded source maps anyway, which is a build concern |
+| Alternative                                                                             | Why not                                                                                                                                          |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Call Sentry directly from the app, without a port                                       | Every app would repeat the handler, the queue and the API context, and changing provider would mean touching every call site instead of one file |
+| The Sentry adapter in the library (`@wixet/monitoring/sentry`, SDK as an optional peer) | Ties the library's releases to one vendor's SDK and its breaking majors; the app is where the provider is chosen                                 |
+| The adapter as its own package (`@wixet/monitoring-sentry`)                             | One more package to version and publish for about a hundred lines; still tied to the SDK's majors                                                |
+| Put the port in `@wixet/ui`                                                             | It is not a UI concern, and `@sentry/browser` would become a peer of the component library                                                       |
+| `@sentry/angular`                                                                       | Its `ErrorHandler` and tracing are not needed here, and its Angular peer range would block upgrades                                              |
+| OpenTelemetry in the browser, to the same collector as wx-api                           | Heavier SDK, browser error support still maturing, and no issue grouping or alerts by itself                                                     |
+| An own endpoint (`sendBeacon`)                                                          | Needs a backend that stores, groups and shows errors; that is what Sentry or GlitchTip already are                                               |
+| Report every `ApiError`                                                                 | `4xx` answers are expected (validation, conflict, not found) and offline users produce `network_error`: noise that hides real failures           |
+| Sentry's own global handlers                                                            | They would report each error a second time next to Angular's listeners                                                                           |
+| Session replay and browser tracing                                                      | Bundle size and privacy for little gain over the API's own traces; can be added per app                                                          |
+| Runtime configuration (`config.json`) for the DSN                                       | One more request at start-up; the release must match the uploaded source maps anyway, which is a build concern                                   |
 
 ## Consequences
 

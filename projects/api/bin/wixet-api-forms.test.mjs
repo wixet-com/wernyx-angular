@@ -5,7 +5,10 @@ import { describeBodies, render } from './wixet-api-forms.mjs';
 const json = (ref) => ({ content: { 'application/json': { schema: { $ref: ref } } } });
 
 function document(schemas, paths) {
-  return { paths, components: { schemas, requestBodies: { Patch: json('#/components/schemas/ItemUpdate') } } };
+  return {
+    paths,
+    components: { schemas, requestBodies: { Patch: json('#/components/schemas/ItemUpdate') } },
+  };
 }
 
 const schemas = {
@@ -20,9 +23,15 @@ const schemas = {
       tags: { type: 'array', items: { type: 'string' } },
     },
   },
-  ItemUpdate: { type: 'object', properties: { name: { type: 'string', minLength: 1, maxLength: 100 } } },
+  ItemUpdate: {
+    type: 'object',
+    properties: { name: { type: 'string', minLength: 1, maxLength: 100 } },
+  },
   Quantity: { type: 'integer', minimum: 1, maximum: 10 },
-  Mixed: { type: 'object', properties: { value: { oneOf: [{ type: 'string' }, { type: 'integer' }] } } },
+  Mixed: {
+    type: 'object',
+    properties: { value: { oneOf: [{ type: 'string' }, { type: 'integer' }] } },
+  },
 };
 
 describe('wixet-api-forms', () => {
@@ -58,7 +67,11 @@ describe('wixet-api-forms', () => {
     const warnings = [];
     const bodies = describeBodies(
       document(schemas, {
-        '/inline': { post: { requestBody: { content: { 'application/json': { schema: { type: 'object' } } } } } },
+        '/inline': {
+          post: {
+            requestBody: { content: { 'application/json': { schema: { type: 'object' } } } },
+          },
+        },
         '/mixed': { post: { requestBody: json('#/components/schemas/Mixed') } },
         '/quantity': { post: { requestBody: json('#/components/schemas/Quantity') } },
       }),
@@ -71,11 +84,16 @@ describe('wixet-api-forms', () => {
 
   it('writes typed constants', () => {
     const output = render(
-      document(schemas, { '/items/{id}': { patch: { requestBody: { $ref: '#/components/requestBodies/Patch' } } } }),
+      document(schemas, {
+        '/items/{id}': { patch: { requestBody: { $ref: '#/components/requestBodies/Patch' } } },
+      }),
       './model',
     );
     assert.match(output, /import type \{ BodyRules \} from '@wixet\/api';/);
     assert.match(output, /import type \{ ItemUpdate \} from '\.\/model';/);
-    assert.match(output, /export const itemUpdateRules: BodyRules<ItemUpdate> = \{\n  name: \{ type: 'string', minLength: 1, maxLength: 100 \},\n\};/);
+    assert.match(
+      output,
+      /export const itemUpdateRules: BodyRules<ItemUpdate> = \{\n  name: \{ type: 'string', minLength: 1, maxLength: 100 \},\n\};/,
+    );
   });
 });

@@ -4,11 +4,11 @@ Errors in users' browsers go to an error monitoring service through an `ErrorRep
 
 ## What is reported
 
-| Source | How | Tag `error.source` |
-| --- | --- | --- |
-| Errors nobody handled: Angular's, window errors and unhandled promise rejections | `provideErrorMonitoring` (an `ErrorHandler` that still logs to the console, and `provideBrowserGlobalErrorListeners`) | `uncaught` |
-| API failures a screen handles (a list that shows "Could not load", a save that fails) | `provideApiErrorReporting` from `@wixet/api`, after TanStack Query's retries | `reported` |
-| Anything else the app catches but did not expect | `injectErrorReport()(error)` | `reported` |
+| Source                                                                                | How                                                                                                                   | Tag `error.source` |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Errors nobody handled: Angular's, window errors and unhandled promise rejections      | `provideErrorMonitoring` (an `ErrorHandler` that still logs to the console, and `provideBrowserGlobalErrorListeners`) | `uncaught`         |
+| API failures a screen handles (a list that shows "Could not load", a save that fails) | `provideApiErrorReporting` from `@wixet/api`, after TanStack Query's retries                                          | `reported`         |
+| Anything else the app catches but did not expect                                      | `injectErrorReport()(error)`                                                                                          | `reported`         |
 
 `provideApiErrorReporting` reports by default (`isReportableApiFailure`):
 

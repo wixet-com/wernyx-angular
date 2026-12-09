@@ -10,7 +10,10 @@ import { authGuard, guestGuard, provideAuthNavigation, safeReturnUrl } from './g
 const adapter = (signedIn: boolean): AuthAdapter => ({
   capabilities: { signUp: false, passwordReset: false },
   passwordPolicy: null,
-  session: async () => ({ ok: true, value: signedIn ? { id: 'u1', email: 'a@b.c', name: 'A' } : null }),
+  session: async () => ({
+    ok: true,
+    value: signedIn ? { id: 'u1', email: 'a@b.c', name: 'A' } : null,
+  }),
   accessToken: async () => ({ ok: true, value: null }),
   signIn: async () => ({ ok: true, value: { step: 'signed_in' } }),
   signUp: async () => ({ ok: true, value: { step: 'signed_in' } }),
@@ -70,7 +73,10 @@ describe('navigation on identity change', () => {
         provideWixetAuth(() => ({
           adapter: {
             ...adapter(false),
-            session: async () => ({ ok: true, value: signedIn ? { id: 'u1', email: 'a@b.c', name: 'A' } : null }),
+            session: async () => ({
+              ok: true,
+              value: signedIn ? { id: 'u1', email: 'a@b.c', name: 'A' } : null,
+            }),
             signIn: async () => {
               signedIn = true;
               return { ok: true, value: { step: 'signed_in' } };

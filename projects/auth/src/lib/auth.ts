@@ -22,9 +22,17 @@ import {
   type PasswordPolicy,
 } from './adapter';
 
-export type AuthResult = { readonly ok: true; readonly step: AuthStep } | { readonly ok: false; readonly error: AuthError };
+export type AuthResult =
+  | { readonly ok: true; readonly step: AuthStep }
+  | { readonly ok: false; readonly error: AuthError };
 export type AuthDone = { readonly ok: true } | { readonly ok: false; readonly error: AuthError };
-export type AuthOperation = 'signIn' | 'signUp' | 'confirmSignUp' | 'challenge' | 'forgotPassword' | 'resetPassword';
+export type AuthOperation =
+  | 'signIn'
+  | 'signUp'
+  | 'confirmSignUp'
+  | 'challenge'
+  | 'forgotPassword'
+  | 'resetPassword';
 
 export interface WixetAuthConfig {
   readonly adapter: AuthAdapter;
@@ -112,13 +120,21 @@ export class WixetAuth {
     this.onIdentityChange = config.onIdentityChange ?? (() => undefined);
     this.refreshMarginMs = config.refreshMarginMs ?? 30_000;
     this.now = config.now ?? Date.now;
-    this.capabilities = computed(() => (this.contractReadySignal() ? this.adapter.capabilities : NO_CAPABILITIES));
-    this.passwordPolicy = computed(() => (this.contractReadySignal() ? this.adapter.passwordPolicy : null));
-    this.channel = config.crossTab !== false && typeof BroadcastChannel === 'function' ? new BroadcastChannel(config.crossTab ?? 'wixet-auth') : null;
+    this.capabilities = computed(() =>
+      this.contractReadySignal() ? this.adapter.capabilities : NO_CAPABILITIES,
+    );
+    this.passwordPolicy = computed(() =>
+      this.contractReadySignal() ? this.adapter.passwordPolicy : null,
+    );
+    this.channel =
+      config.crossTab !== false && typeof BroadcastChannel === 'function'
+        ? new BroadcastChannel(config.crossTab ?? 'wixet-auth')
+        : null;
     if (this.channel) {
       this.channel.onmessage = (event: MessageEvent<unknown>) => {
         // Another tab changed identity: the session (a shared cookie) is checked again.
-        if (isIdentityMessage(event.data) && event.data.user !== (this.userSignal()?.id ?? null)) void this.refresh();
+        if (isIdentityMessage(event.data) && event.data.user !== (this.userSignal()?.id ?? null))
+          void this.refresh();
       };
     }
   }
@@ -127,7 +143,6 @@ export class WixetAuth {
   dispose(): void {
     this.channel?.close();
   }
-
 
   /** Asks the provider again who the user is. Called automatically at startup. */
   async refresh(): Promise<AuthDone> {
@@ -166,12 +181,20 @@ export class WixetAuth {
 
   forgotPassword(input: { email: string }): Promise<AuthResult> {
     const forgot = this.adapter.forgotPassword?.bind(this.adapter);
-    return this.step('forgotPassword', input, forgot && this.adapter.capabilities.passwordReset ? () => forgot(input) : null);
+    return this.step(
+      'forgotPassword',
+      input,
+      forgot && this.adapter.capabilities.passwordReset ? () => forgot(input) : null,
+    );
   }
 
   resetPassword(input: { email: string; code: string; password: string }): Promise<AuthResult> {
     const reset = this.adapter.resetPassword?.bind(this.adapter);
-    return this.step('resetPassword', input, reset && this.adapter.capabilities.passwordReset ? () => reset(input) : null);
+    return this.step(
+      'resetPassword',
+      input,
+      reset && this.adapter.capabilities.passwordReset ? () => reset(input) : null,
+    );
   }
 
   /**
@@ -192,7 +215,8 @@ export class WixetAuth {
 
   /** Checks an input before submitting it, with the provider's policy. */
   validate(operation: AuthOperation, input: unknown): readonly AuthIssue[] {
-    if (!this.contractReadySignal()) return [{ path: [], message: 'Authentication is not available yet' }];
+    if (!this.contractReadySignal())
+      return [{ path: [], message: 'Authentication is not available yet' }];
     if (typeof input !== 'object' || input === null) return [{ path: [], message: 'Invalid data' }];
     const issues: AuthIssue[] = [];
     const text = (key: string): string | null => {
@@ -200,17 +224,28 @@ export class WixetAuth {
       return typeof value === 'string' ? value : null;
     };
     const needsEmail = operation !== 'challenge';
-    if (needsEmail && !EMAIL.test((text('email') ?? '').trim())) issues.push({ path: ['email'], message: 'Invalid email' });
+    if (needsEmail && !EMAIL.test((text('email') ?? '').trim()))
+      issues.push({ path: ['email'], message: 'Invalid email' });
     const password = text('password') ?? text('newPassword');
-    if (operation === 'signIn' && !text('password')) issues.push({ path: ['password'], message: 'Required' });
-    if (operation === 'signUp' || operation === 'resetPassword' || (operation === 'challenge' && 'newPassword' in input)) {
+    if (operation === 'signIn' && !text('password'))
+      issues.push({ path: ['password'], message: 'Required' });
+    if (
+      operation === 'signUp' ||
+      operation === 'resetPassword' ||
+      (operation === 'challenge' && 'newPassword' in input)
+    ) {
       const policy = this.adapter.passwordPolicy;
       const length = password === null ? 0 : [...password.normalize('NFKC')].length;
       if (password === null || (policy && (length < policy.min || length > policy.max))) {
         issues.push({ path: ['password'], message: 'The password does not meet the policy' });
       }
     }
-    if ((operation === 'confirmSignUp' || operation === 'resetPassword' || (operation === 'challenge' && 'code' in input)) && !text('code')?.trim()) {
+    if (
+      (operation === 'confirmSignUp' ||
+        operation === 'resetPassword' ||
+        (operation === 'challenge' && 'code' in input)) &&
+      !text('code')?.trim()
+    ) {
       issues.push({ path: ['code'], message: 'Required' });
     }
     return issues;
@@ -219,9 +254,15 @@ export class WixetAuth {
   // ---------- Credentials for the API (`ApiCredentials` contract of @wixet/api) ----------
 
   /** Token for `Authorization: Bearer`, or null without a session. Only one request to the provider at a time. */
-  async accessToken(options: { readonly forceRefresh: boolean } = { forceRefresh: false }): Promise<string | null> {
+  async accessToken(
+    options: { readonly forceRefresh: boolean } = { forceRefresh: false },
+  ): Promise<string | null> {
     if (this.userSignal() === null) return null;
-    if (!options.forceRefresh && this.token && this.token.expiresAt - this.refreshMarginMs > this.now()) {
+    if (
+      !options.forceRefresh &&
+      this.token &&
+      this.token.expiresAt - this.refreshMarginMs > this.now()
+    ) {
       return this.token.token;
     }
     if (options.forceRefresh) this.token = null;
@@ -259,7 +300,9 @@ export class WixetAuth {
         if (this.userSignal()?.id !== current) return;
         // Same user per the provider: its `sub` is not the user id, so it cannot be compared.
         this.checkSubject = false;
-        console.warn('[@wixet/auth] The token subject is not the user id; identity changes are only detected per tab.');
+        console.warn(
+          '[@wixet/auth] The token subject is not the user id; identity changes are only detected per tab.',
+        );
       });
       return null;
     }
@@ -289,7 +332,8 @@ export class WixetAuth {
       if (result.value.step === 'signed_in') {
         const session = await this.adapter.session();
         if (!session.ok) return session;
-        if (session.value === null) return authFailure('invalid_response', 'The provider did not open the session');
+        if (session.value === null)
+          return authFailure('invalid_response', 'The provider did not open the session');
         await this.changeIdentity(session.value);
       }
       return { ok: true, step: result.value };
@@ -305,7 +349,12 @@ export class WixetAuth {
   private async changeIdentity(next: AuthUser | null): Promise<void> {
     const current = this.userSignal();
     if (current?.id === next?.id) {
-      if (next && (current?.email !== next.email || current?.name !== next.name || current?.image !== next.image)) {
+      if (
+        next &&
+        (current?.email !== next.email ||
+          current?.name !== next.name ||
+          current?.image !== next.image)
+      ) {
         this.userSignal.set(next);
       }
       this.readySignal.set(true);

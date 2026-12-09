@@ -2,7 +2,13 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { I18n } from '../i18n/i18n';
-import { WX_AUTH, type WxAuth, type WxAuthOperation, type WxAuthResult, type WxAuthStep } from './auth-port';
+import {
+  WX_AUTH,
+  type WxAuth,
+  type WxAuthOperation,
+  type WxAuthResult,
+  type WxAuthStep,
+} from './auth-port';
 import { WxSignIn } from './sign-in';
 
 @Component({
@@ -21,17 +27,26 @@ function fakeAuth() {
   const replies: WxAuthResult[] = [];
   const validationReplies: { path: string[]; message: string }[][] = [];
   const capabilities = signal({ signUp: true, passwordReset: true });
-  const passwordPolicy = signal({ normalization: 'NFKC' as const, min: 8, max: 128, count: 'codepoints' as const });
+  const passwordPolicy = signal({
+    normalization: 'NFKC' as const,
+    min: 8,
+    max: 128,
+    count: 'codepoints' as const,
+  });
   const contractReady = signal(true);
-  const reply = (method: string) => async (input: unknown): Promise<WxAuthResult> => {
-    calls.push({ method, input });
-    return replies.shift() ?? { ok: false, error: { code: 'no_reply', message: '' } };
-  };
+  const reply =
+    (method: string) =>
+    async (input: unknown): Promise<WxAuthResult> => {
+      calls.push({ method, input });
+      return replies.shift() ?? { ok: false, error: { code: 'no_reply', message: '' } };
+    };
   const auth: WxAuth = {
     capabilities,
     passwordPolicy,
     contractReady,
-    validate(_operation: WxAuthOperation) { return validationReplies.shift() ?? []; },
+    validate(_operation: WxAuthOperation) {
+      return validationReplies.shift() ?? [];
+    },
     signIn: reply('signIn'),
     signUp: reply('signUp'),
     confirmSignUp: reply('confirmSignUp'),
@@ -110,7 +125,9 @@ describe('WxSignIn', () => {
     fake.next({ step: 'signed_in' });
     await view.submit();
 
-    expect(fake.calls).toEqual([{ method: 'signIn', input: { email: 'ana@example.com', password: 'secret' } }]);
+    expect(fake.calls).toEqual([
+      { method: 'signIn', input: { email: 'ana@example.com', password: 'secret' } },
+    ]);
     expect(view.fixture.componentInstance.signedIn).toBe(1);
   });
 
@@ -143,7 +160,9 @@ describe('WxSignIn', () => {
     view.type('current-password', 'secret');
     await view.submit();
     expect(fake.calls).toEqual([]);
-    expect(view.alert()).toBe('The sign-in configuration is not ready yet. Please try again shortly.');
+    expect(view.alert()).toBe(
+      'The sign-in configuration is not ready yet. Please try again shortly.',
+    );
   });
 
   it('wrong credentials: generic notice and the password is cleared', async () => {
@@ -210,7 +229,10 @@ describe('WxSignIn', () => {
     view.type('one-time-code', '123456');
     fake.next({ step: 'sign_in' });
     await view.submit();
-    expect(fake.calls[1]).toEqual({ method: 'confirmSignUp', input: { email: 'eva@example.com', code: '123456' } });
+    expect(fake.calls[1]).toEqual({
+      method: 'confirmSignUp',
+      input: { email: 'eva@example.com', code: '123456' },
+    });
     expect(view.heading()).toBe('Sign in');
     expect(view.text()).toContain('Account confirmed. You can sign in now.');
     expect(view.input('username').value).toBe('eva@example.com');
@@ -252,7 +274,10 @@ describe('WxSignIn', () => {
     view.type('new-password', 'a password 1');
     fake.next({ step: 'signed_in' });
     await view.submit();
-    expect(fake.calls.at(-1)).toEqual({ method: 'respond', input: { newPassword: 'a password 1' } });
+    expect(fake.calls.at(-1)).toEqual({
+      method: 'respond',
+      input: { newPassword: 'a password 1' },
+    });
   });
 
   it('maps remote newPassword errors to the visible password field', async () => {

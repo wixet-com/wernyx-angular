@@ -23,7 +23,10 @@ const createRules: BodyRules<CreateBody> = {
 function make(value: CreateBody, rules: BodyRules<CreateBody> = createRules) {
   const model = signal(value);
   const f = TestBed.runInInjectionContext(() => form(model, (path) => bodyRules(path, rules)));
-  const kinds = (field: keyof CreateBody) => f[field]().errors().map((error) => error.kind);
+  const kinds = (field: keyof CreateBody) =>
+    f[field]()
+      .errors()
+      .map((error) => error.kind);
   return { model, f, kinds };
 }
 
@@ -55,7 +58,12 @@ describe('bodyRules', () => {
   });
 
   it('checks the email shape and the numeric range', () => {
-    const { model, kinds } = make({ name: 'Lamp', email: 'not-an-email', quantity: 0, active: true });
+    const { model, kinds } = make({
+      name: 'Lamp',
+      email: 'not-an-email',
+      quantity: 0,
+      active: true,
+    });
     expect(kinds('email')).toEqual(['email']);
     expect(kinds('quantity')).toEqual(['min']);
     model.update((value) => ({ ...value, quantity: 11 }));
@@ -63,7 +71,10 @@ describe('bodyRules', () => {
   });
 
   it('an optional field with minLength >= 1 (a PATCH body) cannot be blank either', () => {
-    const patch: BodyRules<Partial<CreateBody>> = { ...createRules, name: { type: 'string', minLength: 1, maxLength: 5 } };
+    const patch: BodyRules<Partial<CreateBody>> = {
+      ...createRules,
+      name: { type: 'string', minLength: 1, maxLength: 5 },
+    };
     const { kinds } = make({ name: ' ', email: '', quantity: 1, active: true }, patch);
     expect(kinds('name')).toEqual(['required']);
   });
@@ -72,14 +83,24 @@ describe('bodyRules', () => {
     // @ts-expect-error `quantity` is a number: a string rule does not fit.
     const wrong: BodyRules<CreateBody> = { ...createRules, quantity: { type: 'string' } };
     // @ts-expect-error `active` is missing.
-    const missing: BodyRules<CreateBody> = { name: createRules.name, email: createRules.email, quantity: createRules.quantity };
+    const missing: BodyRules<CreateBody> = {
+      name: createRules.name,
+      email: createRules.email,
+      quantity: createRules.quantity,
+    };
     expect([wrong, missing]).toHaveLength(2);
   });
 
   it('error texts say the limit the browser checked', () => {
     const { f } = make({ name: 'Lamps!', email: '', quantity: 0, active: true });
-    expect(fieldIssueText(f.name().errors()[0]!)).toEqual({ key: 'api.limits.maxLength', params: { max: 5 } });
-    expect(fieldIssueText(f.quantity().errors()[0]!)).toEqual({ key: 'api.limits.min', params: { min: 1 } });
+    expect(fieldIssueText(f.name().errors()[0]!)).toEqual({
+      key: 'api.limits.maxLength',
+      params: { max: 5 },
+    });
+    expect(fieldIssueText(f.quantity().errors()[0]!)).toEqual({
+      key: 'api.limits.min',
+      params: { min: 1 },
+    });
     expect(fieldIssueText({ kind: 'required' })).toEqual({ key: 'api.issues.required' });
   });
 });

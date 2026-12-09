@@ -34,7 +34,8 @@ export function camel(id) {
 export function resolve(document, value) {
   let current = value;
   for (let depth = 0; current && typeof current.$ref === 'string'; depth++) {
-    if (depth > 32 || !current.$ref.startsWith('#/')) throw new Error(`unsupported reference ${current.$ref}`);
+    if (depth > 32 || !current.$ref.startsWith('#/'))
+      throw new Error(`unsupported reference ${current.$ref}`);
     current = current.$ref
       .slice(2)
       .split('/')
@@ -47,7 +48,9 @@ export function resolve(document, value) {
 
 /** `type` of an OpenAPI 3.1 schema, ignoring `null` (`["string", "null"]`). */
 export function typeOf(schema) {
-  const types = Array.isArray(schema.type) ? schema.type.filter((type) => type !== 'null') : [schema.type];
+  const types = Array.isArray(schema.type)
+    ? schema.type.filter((type) => type !== 'null')
+    : [schema.type];
   return types.length === 1 ? types[0] : undefined;
 }
 
@@ -63,14 +66,20 @@ function describeParam(operation, name, schema) {
   }
   if (type === 'string') {
     const param = { type, ...pick(schema, ['minLength', 'maxLength']) };
-    if (Array.isArray(schema.enum)) param.enum = schema.enum.filter((value) => typeof value === 'string');
+    if (Array.isArray(schema.enum))
+      param.enum = schema.enum.filter((value) => typeof value === 'string');
     return param;
   }
-  return fail(operation, `the "${name}" query parameter has an unsupported type ${JSON.stringify(schema.type)}`);
+  return fail(
+    operation,
+    `the "${name}" query parameter has an unsupported type ${JSON.stringify(schema.type)}`,
+  );
 }
 
 function pick(object, keys) {
-  return Object.fromEntries(keys.filter((key) => typeof object[key] === 'number').map((key) => [key, object[key]]));
+  return Object.fromEntries(
+    keys.filter((key) => typeof object[key] === 'number').map((key) => [key, object[key]]),
+  );
 }
 
 /** Lists of the document, in path order. */
@@ -82,7 +91,9 @@ export function describeLists(document) {
     const parameters = [...(item.parameters ?? []), ...(operation.parameters ?? [])]
       .map((parameter) => resolve(document, parameter))
       .filter((parameter) => parameter.in === 'query');
-    const query = new Map(parameters.map((parameter) => [parameter.name, resolve(document, parameter.schema ?? {})]));
+    const query = new Map(
+      parameters.map((parameter) => [parameter.name, resolve(document, parameter.schema ?? {})]),
+    );
     if (!PAGE_KEYS.every((key) => query.has(key))) continue;
 
     const id = operation.operationId;
@@ -127,11 +138,16 @@ export function literal(value, indent) {
     if (!entries.length) return '{}';
     const inner = `${indent}  `;
     const key = (name) => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : `'${name}'`);
-    const flat = entries.every(([, item]) => !item || typeof item !== 'object' || Array.isArray(item));
-    if (flat) return `{ ${entries.map(([name, item]) => `${key(name)}: ${literal(item, inner)}`).join(', ')} }`;
+    const flat = entries.every(
+      ([, item]) => !item || typeof item !== 'object' || Array.isArray(item),
+    );
+    if (flat)
+      return `{ ${entries.map(([name, item]) => `${key(name)}: ${literal(item, inner)}`).join(', ')} }`;
     return `{\n${entries.map(([name, item]) => `${inner}${key(name)}: ${literal(item, inner)},`).join('\n')}\n${indent}}`;
   }
-  return typeof value === 'string' ? `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'` : String(value);
+  return typeof value === 'string'
+    ? `'${value.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+    : String(value);
 }
 
 export function render(document, models) {

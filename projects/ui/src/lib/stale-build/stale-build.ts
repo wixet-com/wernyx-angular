@@ -41,7 +41,9 @@ export interface StaleBuildReloadOptions {
  * It needs the server to answer `404` for a missing `.js` file instead of the SPA's `index.html` (see
  * docs/deployment.md).
  */
-export function reloadOnStaleBuild(options: StaleBuildReloadOptions = {}): (error: NavigationError) => void {
+export function reloadOnStaleBuild(
+  options: StaleBuildReloadOptions = {},
+): (error: NavigationError) => void {
   const reload = options.reload ?? ((url: string) => location.assign(url));
   const storage = options.storage ?? (() => sessionStorage);
   const now = options.now ?? Date.now;

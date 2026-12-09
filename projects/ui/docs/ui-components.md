@@ -73,7 +73,11 @@ on the button (`aria-label` or `aria-labelledby`); its visual content is not a l
 
 ```html
 <wx-checkbox [formField]="fields.newsletter">{{ 'settings.newsletter' | t }}</wx-checkbox>
-<button wxSwitch [formField]="fields.notifications" [attr.aria-label]="'settings.notifications' | t"></button>
+<button
+  wxSwitch
+  [formField]="fields.notifications"
+  [attr.aria-label]="'settings.notifications' | t"
+></button>
 ```
 
 The consuming component imports `FormField`, `WxCheckbox` and `WxSwitch`, and builds
@@ -109,13 +113,7 @@ protected readonly orders = injectDataTable({
 ```
 
 ```html
-<wx-data-table
-  [table]="orders"
-  [label]="'orders.title' | t"
-  [loading]="…"
-  [error]="…"
-  (retry)="…"
->
+<wx-data-table [table]="orders" [label]="'orders.title' | t" [loading]="…" [error]="…" (retry)="…">
   <ng-template wxCell="status" let-order>…</ng-template>
   <!-- cell with its own template -->
   <div wxTableActions><button wxButton …>Delete</button></div>

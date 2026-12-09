@@ -32,7 +32,9 @@ export interface FilterLength {
 const PAGE_KEYS = ['limit', 'after', 'sort', 'direction'] as const;
 type PageKey = (typeof PAGE_KEYS)[number];
 
-type SortOf<P> = P extends { readonly sort?: infer Sort } ? Extract<NonNullable<Sort>, string> : never;
+type SortOf<P> = P extends { readonly sort?: infer Sort }
+  ? Extract<NonNullable<Sort>, string>
+  : never;
 type FilterKeysOf<P> = Exclude<Extract<keyof P, string>, PageKey>;
 
 /** A non-paging query parameter of a list, as the OpenAPI contract describes it. */
@@ -72,7 +74,8 @@ export interface ListContract<
 > {
   readonly paging: 'cursor';
   readonly sortKeys: readonly Sort[];
-  readonly filters: Readonly<Partial<Record<Filter, ListFilterKind>>> & Readonly<Record<string, ListFilterKind>>;
+  readonly filters: Readonly<Partial<Record<Filter, ListFilterKind>>> &
+    Readonly<Record<string, ListFilterKind>>;
   /**
    * Characters accepted by each text filter (`contains`/`equals`), after trimming, from the contract's
    * `minLength`/`maxLength`. A term outside them is not sent: the API would answer `422`.
@@ -96,18 +99,31 @@ export interface ListContract<
  * Sorting, the bounds of `limit` and the length of text filters come from the contract; if it changes,
  * the client is regenerated and the app fails to compile or to start, never silently.
  */
-export function listContract<P extends object, const F extends Partial<Record<FilterKeysOf<P>, ListFilterKind>> = {}>(
+export function listContract<
+  P extends object,
+  const F extends Partial<Record<FilterKeysOf<P>, ListFilterKind>> = {},
+>(
   query: ListQuery<P>,
   options: { readonly filters?: F } = {},
 ): ListContract<SortOf<P>, Extract<keyof F, string>, Pick<P, Extract<keyof F, keyof P>>> {
   const { limit, sort, direction } = query;
-  if (!Number.isSafeInteger(limit.min) || !Number.isSafeInteger(limit.max) || limit.min < 1 || limit.max < limit.min) {
+  if (
+    !Number.isSafeInteger(limit.min) ||
+    !Number.isSafeInteger(limit.max) ||
+    limit.min < 1 ||
+    limit.max < limit.min
+  ) {
     throw new Error('[@wixet/api] listContract: "limit" needs integer bounds');
   }
-  if (!Number.isSafeInteger(limit.default) || limit.default < limit.min || limit.default > limit.max) {
+  if (
+    !Number.isSafeInteger(limit.default) ||
+    limit.default < limit.min ||
+    limit.default > limit.max
+  ) {
     throw new Error('[@wixet/api] listContract: the default "limit" is out of bounds');
   }
-  if (!sort.values.includes(sort.default)) throw new Error('[@wixet/api] listContract: "sort" has no valid default value');
+  if (!sort.values.includes(sort.default))
+    throw new Error('[@wixet/api] listContract: "sort" has no valid default value');
   if (direction.default !== 'asc' && direction.default !== 'desc') {
     throw new Error('[@wixet/api] listContract: "direction" must default to asc or desc');
   }
@@ -121,8 +137,13 @@ export function listContract<P extends object, const F extends Partial<Record<Fi
     if (kind !== 'contains' && kind !== 'equals' && kind !== 'boolean') {
       throw new Error(`[@wixet/api] listContract: unknown filter kind "${String(kind)}"`);
     }
-    if ((kind === 'boolean') !== (param.type === 'boolean') || (kind !== 'boolean' && param.type !== 'string')) {
-      throw new Error(`[@wixet/api] listContract: the "${key}" filter is ${param.type}, it does not accept "${kind}"`);
+    if (
+      (kind === 'boolean') !== (param.type === 'boolean') ||
+      (kind !== 'boolean' && param.type !== 'string')
+    ) {
+      throw new Error(
+        `[@wixet/api] listContract: the "${key}" filter is ${param.type}, it does not accept "${kind}"`,
+      );
     }
     filters[key] = kind;
     if (param.type === 'string') filterLengths[key] = describeLength(param);
@@ -140,7 +161,8 @@ export function listContract<P extends object, const F extends Partial<Record<Fi
     minLimit: limit.min,
     maxLimit: limit.max,
     isSortKey: (key: string): key is SortOf<P> => sortSet.has(key),
-    isLimit: (value: number) => Number.isSafeInteger(value) && value >= limit.min && value <= limit.max,
+    isLimit: (value: number) =>
+      Number.isSafeInteger(value) && value >= limit.min && value <= limit.max,
   });
 }
 
@@ -148,7 +170,10 @@ export function listContract<P extends object, const F extends Partial<Record<Fi
  * Length bounds of a text filter. Characters are counted as code points, like the API; at least 1
  * because an empty term is never sent.
  */
-function describeLength(param: { readonly minLength?: number; readonly maxLength?: number }): FilterLength {
+function describeLength(param: {
+  readonly minLength?: number;
+  readonly maxLength?: number;
+}): FilterLength {
   return {
     min: Math.max(1, param.minLength ?? 1),
     max: param.maxLength ?? Number.POSITIVE_INFINITY,

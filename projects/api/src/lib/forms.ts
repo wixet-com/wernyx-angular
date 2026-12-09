@@ -1,5 +1,10 @@
 import type { FieldTree, ValidationError } from '@angular/forms/signals';
-import { isApiError, type ApiError, type ApiIssueParams, type ApiValidationIssue } from './api-error';
+import {
+  isApiError,
+  type ApiError,
+  type ApiIssueParams,
+  type ApiValidationIssue,
+} from './api-error';
 import { apiIssueKey, type ApiIssueCode, type ApiLimitKind } from './messages';
 
 /** Server error for Signal Forms. `code` is the stable wx-api one (`length`, `email_taken`…). */
@@ -34,7 +39,9 @@ export function serverErrors<T>(
 ): ServerValidationError[] {
   if (!isApiError(error)) throw error;
   if (!error.errors || Object.keys(error.errors).length === 0) {
-    return [{ kind: 'server', code: error.code, message: options.errorMessage?.(error) ?? error.message }];
+    return [
+      { kind: 'server', code: error.code, message: options.errorMessage?.(error) ?? error.message },
+    ];
   }
   const result: ServerValidationError[] = [];
   for (const [path, issues] of Object.entries(error.errors)) {
@@ -158,7 +165,9 @@ export function fieldIssueText<const Extra extends string = never>(
     return { key: 'api.limits.max', params: { max: error.max } };
   }
   if (isServerError(error)) {
-    const limit = error.params ? serverLimitText(error.code, error.params, fieldValue(error)) : null;
+    const limit = error.params
+      ? serverLimitText(error.code, error.params, fieldValue(error))
+      : null;
     if (limit) return limit;
     const key = apiIssueKey(error.code, options.issueCodes);
     return key ? { key } : null;
@@ -173,19 +182,29 @@ function fieldValue(error: ServerValidationError): unknown {
 }
 
 /** Text of a server `length` or `range` issue from its `params`, or null to keep the generic one. */
-function serverLimitText(code: string, params: ApiIssueParams, value: unknown): FieldIssueText | null {
+function serverLimitText(
+  code: string,
+  params: ApiIssueParams,
+  value: unknown,
+): FieldIssueText | null {
   const { min, max } = params;
   if (code === 'length') {
     if (Array.isArray(value)) return null; // A list counts items, not characters.
-    if (params.equal !== undefined) return { key: 'api.limits.lengthEqual', params: { equal: params.equal } };
+    if (params.equal !== undefined)
+      return { key: 'api.limits.lengthEqual', params: { equal: params.equal } };
     const length = typeof value === 'string' ? [...value.trim()].length : undefined;
-    if (max !== undefined && (min === undefined || min <= 1 || (length !== undefined && length > max))) {
+    if (
+      max !== undefined &&
+      (min === undefined || min <= 1 || (length !== undefined && length > max))
+    ) {
       return { key: 'api.limits.maxLength', params: { max } };
     }
     if (min !== undefined && (max === undefined || (length !== undefined && length < min))) {
       return { key: 'api.limits.minLength', params: { min } };
     }
-    return min !== undefined && max !== undefined ? { key: 'api.limits.lengthBetween', params: { min, max } } : null;
+    return min !== undefined && max !== undefined
+      ? { key: 'api.limits.lengthBetween', params: { min, max } }
+      : null;
   }
   if (code === 'range') {
     const number = typeof value === 'number' ? value : undefined;
@@ -196,8 +215,10 @@ function serverLimitText(code: string, params: ApiIssueParams, value: unknown): 
     }
     if (min !== undefined) return { key: 'api.limits.min', params: { min } };
     if (max !== undefined) return { key: 'api.limits.max', params: { max } };
-    if (params.exclusive_min !== undefined) return { key: 'api.limits.greaterThan', params: { min: params.exclusive_min } };
-    if (params.exclusive_max !== undefined) return { key: 'api.limits.lessThan', params: { max: params.exclusive_max } };
+    if (params.exclusive_min !== undefined)
+      return { key: 'api.limits.greaterThan', params: { min: params.exclusive_min } };
+    if (params.exclusive_max !== undefined)
+      return { key: 'api.limits.lessThan', params: { max: params.exclusive_max } };
   }
   return null;
 }

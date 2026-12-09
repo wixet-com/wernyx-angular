@@ -18,10 +18,20 @@ function fakeAdapter(initial: AuthUser | null = null) {
   let counter = 0;
   const adapter = {
     capabilities: { signUp: true, passwordReset: false },
-    passwordPolicy: { normalization: 'NFKC' as const, min: 8, max: 128, count: 'codepoints' as const },
-    session: vi.fn(async (): Promise<AdapterResult<AuthUser | null>> => ({ ok: true, value: user })),
-    accessToken: vi.fn(async (): Promise<AdapterResult<AccessToken | null>> =>
-      user ? { ok: true, value: { token: `${user.id}-t${++counter}`, expiresAt: 1_000_000 } } : { ok: true, value: null },
+    passwordPolicy: {
+      normalization: 'NFKC' as const,
+      min: 8,
+      max: 128,
+      count: 'codepoints' as const,
+    },
+    session: vi.fn(
+      async (): Promise<AdapterResult<AuthUser | null>> => ({ ok: true, value: user }),
+    ),
+    accessToken: vi.fn(
+      async (): Promise<AdapterResult<AccessToken | null>> =>
+        user
+          ? { ok: true, value: { token: `${user.id}-t${++counter}`, expiresAt: 1_000_000 } }
+          : { ok: true, value: null },
     ),
     signIn: vi.fn(async (input: { email: string }) => {
       user = input.email === LUIS.email ? LUIS : ANA;
@@ -51,7 +61,11 @@ describe('WixetAuth', () => {
   it('clears the data before publishing another identity', async () => {
     const adapter = fakeAdapter();
     const seen: (AuthUser | null)[] = [];
-    const auth = new WixetAuth({ crossTab: false, adapter, onIdentityChange: () => void seen.push(auth.user()) });
+    const auth = new WixetAuth({
+      crossTab: false,
+      adapter,
+      onIdentityChange: () => void seen.push(auth.user()),
+    });
     await auth.refresh();
     await auth.signIn({ email: ANA.email, password: 'contraseña-larga' });
     expect(auth.user()).toEqual(ANA);
@@ -129,10 +143,16 @@ describe('WixetAuth', () => {
 
   it('does not pretend to sign out if the provider did not end the session', async () => {
     const adapter = fakeAdapter(ANA);
-    adapter.signOut.mockResolvedValueOnce({ ok: false, error: { code: 'network_error', message: 'offline' } });
+    adapter.signOut.mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'network_error', message: 'offline' },
+    });
     const auth = new WixetAuth({ crossTab: false, adapter });
     await auth.refresh();
-    expect(await auth.signOut()).toEqual({ ok: false, error: { code: 'network_error', message: 'offline' } });
+    expect(await auth.signOut()).toEqual({
+      ok: false,
+      error: { code: 'network_error', message: 'offline' },
+    });
     expect(auth.user()).toEqual(ANA);
   });
 
@@ -141,7 +161,10 @@ describe('WixetAuth', () => {
     const auth = new WixetAuth({ crossTab: false, adapter });
     await auth.refresh();
     const short = await auth.signUp({ email: 'ana@example.com', password: 'short' });
-    expect(short).toMatchObject({ ok: false, error: { code: 'validation_error', issues: [{ path: ['password'] }] } });
+    expect(short).toMatchObject({
+      ok: false,
+      error: { code: 'validation_error', issues: [{ path: ['password'] }] },
+    });
     expect(adapter.signUp).not.toHaveBeenCalled();
     expect(await auth.confirmSignUp({ email: 'ana@example.com', code: '1' })).toMatchObject({
       ok: false,
@@ -155,7 +178,10 @@ describe('WixetAuth', () => {
 
   it('if the provider does not respond, the sign-in screen is shown', async () => {
     const adapter = fakeAdapter();
-    adapter.session.mockResolvedValueOnce({ ok: false, error: { code: 'network_error', message: 'offline' } });
+    adapter.session.mockResolvedValueOnce({
+      ok: false,
+      error: { code: 'network_error', message: 'offline' },
+    });
     const auth = new WixetAuth({ crossTab: false, adapter });
     await auth.refresh();
     expect(auth.ready()).toBe(true);
@@ -171,7 +197,14 @@ function cookieSession(initial: AuthUser | null) {
     adapter.session.mockImplementation(async () => ({ ok: true, value: state.user }));
     adapter.accessToken.mockImplementation(async () =>
       state.user
-        ? { ok: true, value: { token: `${state.user.id}-t${++state.counter}`, expiresAt: 1_000_000, subject: state.user.id } }
+        ? {
+            ok: true,
+            value: {
+              token: `${state.user.id}-t${++state.counter}`,
+              expiresAt: 1_000_000,
+              subject: state.user.id,
+            },
+          }
         : { ok: true, value: null },
     );
     adapter.signIn.mockImplementation(async (input: { email: string }) => {
@@ -193,7 +226,11 @@ describe('WixetAuth across tabs', () => {
   it('does not use a token of another user: it changes identity and clears the data first', async () => {
     const session = cookieSession(ANA);
     const seen: (AuthUser | null)[] = [];
-    const auth = new WixetAuth({ crossTab: false, adapter: session.tab(), onIdentityChange: () => void seen.push(auth.user()) });
+    const auth = new WixetAuth({
+      crossTab: false,
+      adapter: session.tab(),
+      onIdentityChange: () => void seen.push(auth.user()),
+    });
     await auth.refresh();
     expect(await auth.accessToken()).toBe('u1-t1');
 
@@ -208,7 +245,10 @@ describe('WixetAuth across tabs', () => {
 
   it('stops comparing if the token subject is not the user id', async () => {
     const adapter = fakeAdapter(ANA);
-    adapter.accessToken.mockImplementation(async () => ({ ok: true, value: { token: 't', expiresAt: 1_000_000, subject: 'other-id' } }));
+    adapter.accessToken.mockImplementation(async () => ({
+      ok: true,
+      value: { token: 't', expiresAt: 1_000_000, subject: 'other-id' },
+    }));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const auth = new WixetAuth({ crossTab: false, adapter });
     await auth.refresh();
@@ -256,4 +296,3 @@ describe('WixetAuth across tabs', () => {
     }
   });
 });
-

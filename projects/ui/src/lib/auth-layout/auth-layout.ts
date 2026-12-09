@@ -46,7 +46,9 @@ import { WxLogo } from '../logo/logo';
         <div
           class="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-size-[36px_36px] mask-[radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
         ></div>
-        <div class="absolute -right-24 -top-24 size-96 rounded-full bg-(--wx-sky-500)/25 blur-3xl"></div>
+        <div
+          class="absolute -right-24 -top-24 size-96 rounded-full bg-(--wx-sky-500)/25 blur-3xl"
+        ></div>
 
         <div class="relative grid gap-8 p-12 xl:p-16">
           @if (headline(); as headline) {

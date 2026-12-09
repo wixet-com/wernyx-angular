@@ -1,4 +1,12 @@
-import { Component, ElementRef, booleanAttribute, input, model, output, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  booleanAttribute,
+  input,
+  model,
+  output,
+  viewChild,
+} from '@angular/core';
 import type { FormCheckboxControl } from '@angular/forms/signals';
 
 /**

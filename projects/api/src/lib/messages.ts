@@ -18,7 +18,8 @@ export const API_EN = {
       unexpected_response: 'The server sent an unexpected response.',
       unauthorized: 'Your session has expired. Please sign in again.',
       forbidden: 'You do not have permission to do this.',
-      account_not_linked: 'Your sign-in is valid, but it is not linked to an account in this application.',
+      account_not_linked:
+        'Your sign-in is valid, but it is not linked to an account in this application.',
       not_found: 'It does not exist or you do not have access to it.',
       validation_error: 'Some fields are not valid.',
       invalid_json: 'The request could not be read.',
@@ -50,7 +51,8 @@ export const API_EN = {
     limits: {
       minLength: '{min, plural, one {At least # character.} other {At least # characters.}}',
       maxLength: '{max, plural, one {At most # character.} other {At most # characters.}}',
-      lengthBetween: '{max, plural, one {Between {min} and # character.} other {Between {min} and # characters.}}',
+      lengthBetween:
+        '{max, plural, one {Between {min} and # character.} other {Between {min} and # characters.}}',
       lengthEqual: '{equal, plural, one {Exactly # character.} other {Exactly # characters.}}',
       min: 'Minimum {min, plural, other {#}}.',
       max: 'Maximum {max, plural, other {#}}.',
@@ -69,7 +71,8 @@ export const API_ES: typeof API_EN = {
       unexpected_response: 'El servidor ha enviado una respuesta inesperada.',
       unauthorized: 'La sesión ha caducado. Vuelve a entrar.',
       forbidden: 'No tienes permiso para hacer esto.',
-      account_not_linked: 'Tu acceso es válido, pero no está vinculado a ninguna cuenta de esta aplicación.',
+      account_not_linked:
+        'Tu acceso es válido, pero no está vinculado a ninguna cuenta de esta aplicación.',
       not_found: 'No existe o no tienes acceso.',
       validation_error: 'Hay campos que no son válidos.',
       invalid_json: 'No se pudo leer la petición.',
@@ -97,8 +100,10 @@ export const API_ES: typeof API_EN = {
     limits: {
       minLength: '{min, plural, one {Al menos # carácter.} other {Al menos # caracteres.}}',
       maxLength: '{max, plural, one {Como máximo # carácter.} other {Como máximo # caracteres.}}',
-      lengthBetween: '{max, plural, one {Entre {min} y # carácter.} other {Entre {min} y # caracteres.}}',
-      lengthEqual: '{equal, plural, one {Exactamente # carácter.} other {Exactamente # caracteres.}}',
+      lengthBetween:
+        '{max, plural, one {Entre {min} y # carácter.} other {Entre {min} y # caracteres.}}',
+      lengthEqual:
+        '{equal, plural, one {Exactamente # carácter.} other {Exactamente # caracteres.}}',
       min: 'Mínimo {min, plural, other {#}}.',
       max: 'Máximo {max, plural, other {#}}.',
       between: 'Entre {min, plural, other {#}} y {max, plural, other {#}}.',

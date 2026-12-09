@@ -17,12 +17,12 @@
 
 ## Rejected alternatives
 
-| Alternative | Why not |
-|---|---|
-| Hand-written services | Drift from the contract; every app repeats the same code |
-| `httpResource` / `resource` instead of TanStack Query | Loses cache sharing, invalidation, deduplication and retries that the apps need |
-| orval's `fetch` client with absolute URLs | Bypasses Angular's `HttpClient` interceptors and bakes the environment into generated code |
-| openapi-typescript + a thin fetch wrapper | Types only; no query functions or schemas to validate forms |
+| Alternative                                           | Why not                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Hand-written services                                 | Drift from the contract; every app repeats the same code                                   |
+| `httpResource` / `resource` instead of TanStack Query | Loses cache sharing, invalidation, deduplication and retries that the apps need            |
+| orval's `fetch` client with absolute URLs             | Bypasses Angular's `HttpClient` interceptors and bakes the environment into generated code |
+| openapi-typescript + a thin fetch wrapper             | Types only; no query functions or schemas to validate forms                                |
 
 ## Consequences
 

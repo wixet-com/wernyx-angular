@@ -12,21 +12,32 @@ function server(routes: Record<string, () => Response>) {
   });
 }
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json', ...headers },
+  });
 
 describe('Better Auth adapter', () => {
   it('reads the session user', async () => {
     const fetch = server({
-      '/get-session': () => json({ user: { id: 'u1', email: 'ana@example.com', name: 'Ana', image: null }, session: { id: 's1' } }),
+      '/get-session': () =>
+        json({
+          user: { id: 'u1', email: 'ana@example.com', name: 'Ana', image: null },
+          session: { id: 's1' },
+        }),
     });
     const adapter = betterAuthAdapter({ baseURL: 'http://auth.test/api/auth', fetch });
-    expect(await adapter.session()).toEqual({ ok: true, value: { id: 'u1', email: 'ana@example.com', name: 'Ana', image: null } });
+    expect(await adapter.session()).toEqual({
+      ok: true,
+      value: { id: 'u1', email: 'ana@example.com', name: 'Ana', image: null },
+    });
   });
 
   it('returns the JWT with its expiry and owner, and null without a session', async () => {
     let signedIn = true;
     const fetch = server({
-      '/token': () => (signedIn ? json({ token: jwt(2_000_000_000) }) : json({ message: 'Unauthorized' }, 401)),
+      '/token': () =>
+        signedIn ? json({ token: jwt(2_000_000_000) }) : json({ message: 'Unauthorized' }, 401),
     });
     const adapter = betterAuthAdapter({ baseURL: 'http://auth.test/api/auth', fetch });
     expect(await adapter.accessToken()).toEqual({
@@ -57,14 +68,21 @@ describe('Better Auth adapter', () => {
   });
 
   it('signs up with the name derived from the email', async () => {
-    const fetch = server({ '/sign-up/email': () => json({ token: 'session', user: { id: 'u1' } }) });
+    const fetch = server({
+      '/sign-up/email': () => json({ token: 'session', user: { id: 'u1' } }),
+    });
     const adapter = betterAuthAdapter({ baseURL: 'http://auth.test/api/auth', fetch });
-    expect(await adapter.signUp({ email: ' ana@example.com ', password: 'contraseña-larga' })).toEqual({
+    expect(
+      await adapter.signUp({ email: ' ana@example.com ', password: 'contraseña-larga' }),
+    ).toEqual({
       ok: true,
       value: { step: 'signed_in' },
     });
     const request = fetch.mock.calls[0][0];
-    const body = request instanceof Request ? await request.json() : JSON.parse(String(fetch.mock.calls[0][1]?.body));
+    const body =
+      request instanceof Request
+        ? await request.json()
+        : JSON.parse(String(fetch.mock.calls[0][1]?.body));
     expect(body).toMatchObject({ email: 'ana@example.com', name: 'ana' });
   });
 
@@ -75,7 +93,10 @@ describe('Better Auth adapter', () => {
         throw new TypeError('Failed to fetch');
       }),
     });
-    expect(await adapter.signIn({ email: 'ana@example.com', password: 'x' })).toMatchObject({ ok: false, error: { code: 'network_error' } });
+    expect(await adapter.signIn({ email: 'ana@example.com', password: 'x' })).toMatchObject({
+      ok: false,
+      error: { code: 'network_error' },
+    });
     expect(mapError({ code: 'USER_ALREADY_EXISTS', status: 422 }).code).toBe('sign_up_failed');
   });
 });

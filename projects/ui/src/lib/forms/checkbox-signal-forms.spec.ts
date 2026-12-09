@@ -22,7 +22,9 @@ describe('checkbox controls with Signal Forms', () => {
   it('binds events, disabled and touched, and resets its state', async () => {
     const fixture = TestBed.createComponent(SignalFormsHost);
     await fixture.whenStable();
-    const checkbox = fixture.nativeElement.querySelector('input[type=checkbox]') as HTMLInputElement;
+    const checkbox = fixture.nativeElement.querySelector(
+      'input[type=checkbox]',
+    ) as HTMLInputElement;
     const toggle = fixture.nativeElement.querySelector('button[role=switch]') as HTMLButtonElement;
     const host = fixture.componentInstance;
 

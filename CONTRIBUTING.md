@@ -22,7 +22,7 @@ A local hook can be skipped with `git commit --no-verify`: do not do it. If an a
 
 ## Before sending a change
 
-- `pnpm check` passes (format, types, generated client, API coverage, tests, builds, package check, Storybook and authorship).
-- If the API contract changed: `pnpm api:pull && pnpm api:generate`, and the generated diff is part of the change. `pnpm api:outdated` says whether it changed.
+- `pnpm check` passes (format, types, tests, builds, package check, Storybook and authorship).
+- wx-angular-example still passes its checks against the new build (`pnpm libs && pnpm check` there; [docs/development.md](docs/development.md)), and its `pnpm e2e` if the change touches a flow it covers. If the example must change too, that is a change in its repository.
 - Visible changes have an entry under "Unreleased" in [`CHANGELOG.md`](CHANGELOG.md).
 - Design decisions between reasonable alternatives have a record in [`docs/decisions/`](docs/decisions/README.md).

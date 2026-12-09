@@ -27,7 +27,7 @@ The fake data for stories and the playground lives in `src/lib/playground/` (`st
   an accessibility problem of the component: fix it here.
 - **Texts:** tests that check texts depend on the language. Pin the browser language
   (`locale: 'es-ES'` in Playwright) and search for the text in the tests before changing a dictionary.
-- **Page components are not unit tested:** they are composition; the e2e tests cover them.
+- **Page components are not unit tested:** they are composition; the end-to-end tests of wx-angular-example cover them.
   Logic is extracted into pure functions or services and tested there.
 
 ### TanStack Query with TestBed

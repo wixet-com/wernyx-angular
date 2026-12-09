@@ -4,7 +4,7 @@ What a production deployment of an app built on this base needs around the build
 
 ## 1. One origin
 
-The browser talks to a single origin, as in development (`docs/development.md`):
+The browser talks to a single origin, as in development (wx-angular-example's [`docs/development.md`](../../wx-angular-example/docs/development.md)):
 
 | Path      | Target                                    |
 | --------- | ----------------------------------------- |

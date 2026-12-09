@@ -6,7 +6,7 @@ The app does not write HTTP calls: orval generates them from the API's OpenAPI d
 
 `pnpm api:generate` writes, from `openapi.json`:
 
-- `src/api/endpoints/<tag>/` and `src/api/model/` (orval, `apps/example/orval.config.ts`, split by tag): `injectListProducts`, `injectCreateProduct`… over `HttpClient` and TanStack Query, and the types.
+- `src/api/endpoints/<tag>/` and `src/api/model/` (orval, `orval.config.ts` in wx-angular-example, split by tag): `injectListProducts`, `injectCreateProduct`… over `HttpClient` and TanStack Query, and the types.
 - `src/api/list-queries.ts` (`wixet-api-lists`, a bin of `@wixet/api`): what each listing accepts (`listProductsQuery`…), typed with orval's `XParams`.
 - `src/api/body-rules.ts` (`wixet-api-forms`, a bin of `@wixet/api`): the basic rules of each JSON request body (`productCreateRequestRules`…), typed with orval's model.
 
@@ -21,6 +21,8 @@ orval --config orval.config.ts \
 
 `baseUrl: '/api'` makes every generated URL start with `/api`. It is not the real address: it is the prefix the interceptor recognizes.
 
+The app's scripts around it, as wx-angular-example has them (`package.json` and `scripts/`):
+
 ```sh
 pnpm api:pull && pnpm api:generate   # new contract → new client
 pnpm api:check                       # the generated client matches openapi.json (part of pnpm check)
@@ -28,7 +30,7 @@ pnpm api:coverage                    # every operation is used by the app (part 
 pnpm api:outdated                    # openapi.json matches the API's own contract
 ```
 
-`api:coverage` keeps the example in step with wx-api-example: when the API gains an operation, the check fails until a screen uses its `injectX` (or the operation is listed, with a reason, in `SKIPPED` in `scripts/api-coverage.mjs`). An app made from this base can keep the same check.
+`api:coverage` keeps wx-angular-example in step with wx-api-example: when the API gains an operation, the check fails until a screen uses its `injectX` (or the operation is listed, with a reason, in `SKIPPED` in its `scripts/api-coverage.mjs`). An app made from this base can keep the same check.
 
 ## 2. Register the API
 
@@ -98,7 +100,7 @@ save() {
 - Editing sends a `PATCH` with the changed fields only: `changedValues(form)` (a field left out keeps its value; wx-api rejects `null`). Use the update body's rules (`productUpdateRequestRules`): a cleared field is then reported in the browser; `{}` means nothing to send.
 - `serverErrors` puts each problem of a `422 validation_error` on its field (`name`, `child.name`, `children[0].name`); anything that is not about a field (`404`, `409`…) goes to the root form. An error that is not an `ApiError` is rethrown.
 - `fieldIssueKey(error)` gives the common text key (`api.issues.length`, `required`, `range`, `email`, `url`) for a server error or an Angular validator. `fieldIssueText(error)` also gives the limit of a length or range checked in the browser (`api.limits.maxLength` with `{ max: 100 }` → "At most 100 characters."); the example uses it in `injectFieldError()`.
-- After writing, invalidate whatever depends on the change: `queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() })`. When several queries depend on it (both product listings and the account summary in the example), gather them in one function, like `injectProductsChanged()` in `apps/example/src/app/products/product-cache.ts`.
+- After writing, invalidate whatever depends on the change: `queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() })`. When several queries depend on it (both product listings and the account summary in the example), gather them in one function, like `injectProductsChanged()` in wx-angular-example's `src/app/products/product-cache.ts`.
 
 ## 5. Error texts
 

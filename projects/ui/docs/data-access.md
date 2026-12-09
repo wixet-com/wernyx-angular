@@ -25,7 +25,7 @@ readonly table = injectDataTable<Product>({
 readonly products = injectListProducts(() => listParams(this.table.request(), PRODUCTS));
 ```
 
-Those imports live in the application, **not in UI**: `listContract` is a structural port. Full example in `apps/example/src/app/products/products-page.ts` at the repository root.
+Those imports live in the application, **not in UI**: `listContract` is a structural port. Full example in `src/app/products/products-page.ts` of wx-angular-example, the reference app next to this repository.
 
 The contract limits sorting, filters, page sizes and the length of text filters (wx-api answers `422` to a search shorter than the schema's `minLength`), and uses cursor pagination. Do not silently translate range or partial-search filters into equality: the client must respect the contract that is actually supported.
 

@@ -62,7 +62,7 @@ betterAuthAdapter({
 - Password recovery disabled (`passwordReset: false`) until the server sends emails.
 - Translated errors: credentials (`invalid_credentials`), attempt limit (`rate_limited`, with `retryAfter`), sign-up rejected (`sign_up_failed`), origin not allowed or offline (`auth_unavailable`).
 
-The Better Auth server must include the app's origin in `trustedOrigins` (or be served on the same origin). In development the proxy handles it: see [development.md](development.md).
+The Better Auth server must include the app's origin in `trustedOrigins` (or be served on the same origin). In development the proxy handles it: see wx-angular-example's [development guide](../../wx-angular-example/docs/development.md).
 
 ## Another provider
 

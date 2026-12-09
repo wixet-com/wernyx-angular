@@ -1,26 +1,38 @@
 # Creating an app from this base
 
-`apps/example` is the template. A new app does the same with its own API.
+[wx-angular-example](../../wx-angular-example) is the template: an app in its own repository that uses these libraries against wx-api-example. A new app does the same with its own API, and the file names below are the example's.
 
 ## 1. Dependencies
 
-Until the libraries are published, they are installed as tarballs:
+Until the libraries are published, the app installs them from a wx-angular checkout next to it, built with `pnpm build:libs`. In the app's `package.json`:
+
+```json
+"dependencies": {
+  "@wixet/api": "file:../wx-angular/dist/api",
+  "@wixet/auth": "file:../wx-angular/dist/auth",
+  "@wixet/monitoring": "file:../wx-angular/dist/monitoring",
+  "@wixet/ui": "file:../wx-angular/dist/ui"
+},
+"dependenciesMeta": {
+  "@wixet/api": { "injected": true },
+  "@wixet/auth": { "injected": true },
+  "@wixet/monitoring": { "injected": true },
+  "@wixet/ui": { "injected": true }
+}
+```
+
+`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the example's `pnpm libs` does both). The lockfile does not change between builds.
 
 ```sh
-# in wx-angular
-pnpm build:libs
-(cd dist/ui && pnpm pack) && (cd dist/api && pnpm pack) && (cd dist/auth && pnpm pack) && (cd dist/monitoring && pnpm pack)
-# in the app
-pnpm add ../wx-angular/dist/ui/wixet-ui-0.1.0.tgz ../wx-angular/dist/api/wixet-api-0.1.0.tgz ../wx-angular/dist/auth/wixet-auth-0.1.0.tgz ../wx-angular/dist/monitoring/wixet-monitoring-0.1.0.tgz
 pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts @sentry/browser
 pnpm add -D orval tailwindcss @tailwindcss/postcss
 ```
 
-With published packages, `@wixet/ui/styles/ui.css` already includes `@source` for its templates.
+`@wixet/ui/styles/ui.css` already includes `@source` for its templates.
 
 ## 2. Contract and client
 
-Copy `apps/example/orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wixet-api-lists openapi.json src/api/list-queries.ts` and `wixet-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wixet/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see `package.json` and `scripts/`). The generated client is versioned, so a review shows what changed in the API.
+Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wixet-api-lists openapi.json src/api/list-queries.ts` and `wixet-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wixet/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see `package.json` and `scripts/`). The generated client is versioned, so a review shows what changed in the API.
 
 ## 3. Configuration
 
@@ -65,7 +77,7 @@ declare module '@wixet/ui' { interface WxRegister { messages: typeof APP_EN } }
 
 ## 6. Checks
 
-Copy the tests in `apps/example` as a starting point: the listing contract test warns when the API changes, and the drawer tests cover creation, the checks made in the browser (nothing is sent) and `422` errors on each field against a simulated backend (`HttpTestingController`).
+Copy the example's tests as a starting point: the listing contract test warns when the API changes, and the drawer tests cover creation, the checks made in the browser (nothing is sent) and `422` errors on each field against a simulated backend (`HttpTestingController`).
 
 Copy `messages.spec.ts` too: it fails when the contract declares an error code without a text in every language. Copy `.prettierrc` and `.prettierignore`, and add `format:check` to the app's checks.
 

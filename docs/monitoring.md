@@ -1,6 +1,6 @@
 # Error monitoring: `@wixet/monitoring`
 
-Errors in users' browsers go to an error monitoring service through an `ErrorReporter`, a port the app connects to its provider. `@wixet/monitoring` names no provider; the example's adapter is for Sentry (sentry.io, self-hosted Sentry or GlitchTip) and lives in the app: `apps/example/src/app/sentry-reporter.ts`. The reasons are in [decision 0007](decisions/0007-error-monitoring.md).
+Errors in users' browsers go to an error monitoring service through an `ErrorReporter`, a port the app connects to its provider. `@wixet/monitoring` names no provider; wx-angular-example's adapter is for Sentry (sentry.io, self-hosted Sentry or GlitchTip) and lives in the app: [`src/app/sentry-reporter.ts`](../../wx-angular-example/src/app/sentry-reporter.ts). The reasons are in [decision 0007](decisions/0007-error-monitoring.md).
 
 ## What is reported
 
@@ -43,7 +43,7 @@ provideApiErrorReporting(() => injectErrorReport()),
   - a group by code and status. Every `ApiError` is thrown from the interceptor and has the same stack trace, so without a group they would all be one issue.
 - `user` is read in a reactive context: signing in, out or as someone else updates it. Give an opaque id only, never an email or a name.
 
-A new app copies `apps/example/src/app/sentry-reporter.ts` as is (with its spec) and adds the SDK: `pnpm add @sentry/browser`. Updating the SDK is the app's decision; `pnpm e2e` and the spec say whether the adapter still sends the same thing.
+A new app copies wx-angular-example's `src/app/sentry-reporter.ts` as is (with its spec) and adds the SDK: `pnpm add @sentry/browser`. Updating the SDK is the app's decision; the example's `pnpm e2e` and the spec say whether the adapter still sends the same thing.
 
 ### When the app does not start
 
@@ -65,10 +65,10 @@ wx-api-example also sends its `500`s and panics to Sentry, with the same `api.re
 
 ### In the example
 
-`apps/example/src/app/monitoring.ts` reads three build-time constants. Without a DSN nothing is reported and the Sentry chunk (about 30 kB compressed) is never downloaded:
+wx-angular-example's `src/app/monitoring.ts` reads three build-time constants. Without a DSN nothing is reported and the Sentry chunk (about 30 kB compressed) is never downloaded:
 
 ```sh
-pnpm exec ng build example \
+pnpm exec ng build \
   --define WX_SENTRY_DSN="'https://<key>@<org>.ingest.sentry.io/<project>'" \
   --define WX_RELEASE="'$(git rev-parse --short HEAD)'" \
   --define WX_ENVIRONMENT="'production'"
@@ -87,7 +87,7 @@ The example's Sentry adapter:
 
 The error's own message is sent as is. Do not put personal data in the messages of the errors you throw. An `ApiError`'s message is the server's generic text; its field issues are not sent.
 
-`pnpm e2e` checks this against the real SDK, with a stand-in for Sentry's ingest (`e2e/sentry-sink.ts`). An uncaught error must arrive with an opaque user and without the search typed in the URL, and a `5xx` shown on screen must arrive with its request id.
+wx-angular-example's `pnpm e2e` checks this against the real SDK, with a stand-in for Sentry's ingest (`e2e/sentry-sink.ts`). An uncaught error must arrive with an opaque user and without the search typed in the URL, and a `5xx` shown on screen must arrive with its request id.
 
 ## Source maps and releases
 

@@ -38,6 +38,7 @@ Each breaking entry is marked **(breaking)** and says how to migrate.
 - GitHub Actions workflow (`.github/workflows/ci.yml`): `pnpm check`, and `pnpm e2e` against wx-api-example built from source and PostgreSQL 18 once the `WX_API_EXAMPLE_REPOSITORY` variable is set.
 - Scripts `api:coverage` (every contract operation is used by the example) and `api:outdated` (the contract copy matches the API's). Both `api:check` and `api:coverage` are part of `pnpm check`.
 - `pnpm format` and `pnpm format:check` (Prettier, part of `pnpm check`); `.prettierignore` leaves out generated files. The repository is formatted once.
+- `docs/new-app.md`: an `AGENTS.md` template for apps built on the libraries. `AGENTS.md` adds rules for formatting, error texts and end-to-end tests.
 
 ### Changed
 

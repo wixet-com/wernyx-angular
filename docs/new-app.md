@@ -66,3 +66,52 @@ declare module '@wixet/ui' { interface WxRegister { messages: typeof APP_EN } }
 ## 6. Checks
 
 Copy the tests in `apps/example` as a starting point: the listing contract test warns when the API changes, and the drawer tests cover creation, the checks made in the browser (nothing is sent) and `422` errors on each field against a simulated backend (`HttpTestingController`).
+
+Copy `messages.spec.ts` too: it fails when the contract declares an error code without a text in every language. Copy `.prettierrc` and `.prettierignore`, and add `format:check` to the app's checks.
+
+## 7. Rules for agents
+
+wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its own. Start from this one, fill in the brackets and add the app's own rules; `CLAUDE.md` only needs `@AGENTS.md`.
+
+```markdown
+# [App] guidelines
+
+[App] is an Angular frontend built on wx-angular (`@wixet/ui`, `@wixet/api`, `@wixet/auth`, `@wixet/monitoring`) for [API], a wx-api API. Everything in the repository (code, comments, tests, docs, commit messages) is in English; the dictionaries of other languages are product content.
+
+## Authorship
+
+- The programmer who commits is the author and the sole person responsible; AI is a tool. Do not add `Co-Authored-By`, "Generated with…" or any other attribution to an AI in commits, pull requests, issues or comments.
+- Do not commit, push or open pull requests, issues or comments unless the programmer asks.
+
+## Contract
+
+- `openapi.json` and `src/api/` are generated (`pnpm api:pull && pnpm api:generate`): never edit them. No runtime schemas (zod).
+- Every error from the API is an `ApiError`; texts are chosen by its `code`, never by its `message`, which is never shown.
+- Every error code of the contract has a text in every language (`messages.spec.ts` checks it). An issue code of the API's own validators gets its text in `api.issues` and is declared with `fieldIssueText(error, { issueCodes })`.
+- Forms check the generated rules with `bodyRules` and send a `PATCH` with `changedValues`.
+
+## Libraries
+
+- Use the `@wixet/*` libraries through their public API; do not copy their code into the app. What any app would need is proposed to wx-angular, not patched here.
+- The error monitoring provider's adapter belongs to the app (`sentry-reporter.ts`).
+
+## Code
+
+- Do not relax types (`any`, `as never`, `@ts-ignore`, non-null `!`), validation, permissions or accessibility.
+- Standalone components, signals, Signal Forms, zoneless, `inject`, `host` bindings.
+- User-visible texts come from the i18n dictionaries by key, in every language.
+- Files are formatted with Prettier (`pnpm format`); generated files are listed in `.prettierignore`.
+
+## Security
+
+- Never store or log tokens, cookies or credentials. The API token lives only in memory (`WixetAuth`) and is only sent to the API.
+- Guards only decide which screen is shown; the API enforces permissions.
+- The development proxy's `Origin` rewrite never goes into a production configuration.
+
+## Checks
+
+- Before a change is done: [the app's check script: format, types, `api:check`, `api:coverage`, tests, build].
+- End-to-end tests: declare each expected API failure or browser error in the test that causes it; never fulfil the page itself with `page.route`.
+```
+
+When wx-angular's rules change in a way that affects apps, this template changes with them (see its `AGENTS.md`).

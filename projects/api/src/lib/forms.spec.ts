@@ -60,6 +60,7 @@ describe('error text keys', () => {
     expect(apiErrorKey(new ApiError(409, { code: 'other', message: '' }))).toBe('api.errors.generic');
     expect(apiErrorKey(new Error('x'))).toBe('api.errors.generic');
     expect(apiIssueKey('length')).toBe('api.issues.length');
+    expect(apiIssueKey('non_control_character')).toBe('api.issues.non_control_character');
     expect(apiIssueKey('custom')).toBeNull();
     expect(apiIssueKey('dates', ['dates'])).toBe('api.issues.dates');
   });

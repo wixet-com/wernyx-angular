@@ -4,9 +4,19 @@ import {
   withInterceptors,
   type HttpInterceptorFn,
 } from '@angular/common/http';
-import { inject, makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
-import { QueryClient, provideTanStackQuery } from '@tanstack/angular-query-experimental';
-import { isApiError } from './api-error';
+import {
+  DestroyRef,
+  inject,
+  makeEnvironmentProviders,
+  provideEnvironmentInitializer,
+  type EnvironmentProviders,
+} from '@angular/core';
+import {
+  QueryClient,
+  isCancelledError,
+  provideTanStackQuery,
+} from '@tanstack/angular-query-experimental';
+import { CLIENT_ERROR_CODES, isApiError } from './api-error';
 import { API_ENDPOINT, wixetApiInterceptor, type ApiEndpoint } from './interceptor';
 
 export interface WixetApiOptions {
@@ -41,7 +51,10 @@ export function provideWixetApi(options: WixetApiOptions = {}): EnvironmentProvi
   };
   return makeEnvironmentProviders([
     { provide: API_ENDPOINT, useValue: endpoint },
-    provideHttpClient(withFetch(), withInterceptors([...(options.interceptors ?? []), wixetApiInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([...(options.interceptors ?? []), wixetApiInterceptor]),
+    ),
     provideTanStackQuery(options.queryClient ?? createApiQueryClient()),
   ]);
 }
@@ -58,6 +71,54 @@ export function createApiQueryClient(): QueryClient {
       mutations: { retry: false },
     },
   });
+}
+
+/**
+ * Whether a failed query or mutation is worth reporting to error monitoring: a server failure
+ * (`5xx`), a response that is not the API's (`unexpected_response`), or an error that is not an
+ * `ApiError` at all (a bug in the app's code). Not `4xx` (the API's expected answers: not found,
+ * conflict, validation…) nor `network_error` (offline users or a cancelled request).
+ */
+export function isReportableApiFailure(error: unknown): boolean {
+  if (isCancelledError(error)) return false;
+  if (!isApiError(error)) return true;
+  return error.status >= 500 || error.code === CLIENT_ERROR_CODES.unexpected;
+}
+
+export interface ApiErrorReportingOptions {
+  /** Which failures are reported. Defaults to `isReportableApiFailure`. */
+  readonly filter?: (error: unknown) => boolean;
+}
+
+/**
+ * Reports queries and mutations that end in error (after their retries), even when the screen shows
+ * it to the user: those never reach Angular's `ErrorHandler`. The factory runs in an injection
+ * context, e.g. `provideApiErrorReporting(() => injectErrorReport())` with `@wixet/monitoring`.
+ */
+export function provideApiErrorReporting(
+  report: () => (error: unknown) => void,
+  options: ApiErrorReportingOptions = {},
+): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    provideEnvironmentInitializer(() => {
+      const client = inject(QueryClient);
+      const send = report();
+      const filter = options.filter ?? isReportableApiFailure;
+      const failed = (error: unknown) => {
+        if (filter(error)) send(error);
+      };
+      const stopQueries = client.getQueryCache().subscribe((event) => {
+        if (event.type === 'updated' && event.action.type === 'error') failed(event.action.error);
+      });
+      const stopMutations = client.getMutationCache().subscribe((event) => {
+        if (event.type === 'updated' && event.action.type === 'error') failed(event.action.error);
+      });
+      inject(DestroyRef).onDestroy(() => {
+        stopQueries();
+        stopMutations();
+      });
+    }),
+  ]);
 }
 
 /**

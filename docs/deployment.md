@@ -24,6 +24,7 @@ Better Auth in production: the app's origin in `trustedOrigins`, `issuer`/`audie
 | `boot.js` (unhashed, from `public/`) | `no-cache` | Same name in every build |
 | Hashed files (`main-CNZS6EYD.js`, `chunk-…`, `styles-…`) | `public, max-age=31536000, immutable` | The name changes when the content does |
 | `/api/*` and `/auth/*` | Never cached by the proxy or CDN | Per-user data; wx-api answers `no-store` |
+| `*.map` | Not published | The production build writes hidden source maps to upload to Sentry ([monitoring.md](monitoring.md#source-maps-and-releases)); delete them after uploading |
 
 Two rules around deployments:
 
@@ -43,7 +44,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 
 - `style-src 'unsafe-inline'`: Angular adds component styles as `<style>` elements at runtime. Removing it requires a per-request nonce (`ngCspNonce`).
 - `script-src 'self'`: the theme script is a file (`boot.js`) for this reason. By default the production build also inlines the critical CSS and loads the full stylesheet as `media="print"` with a small inline `<script>` that switches it on; the policy blocks that script and the page keeps only the critical CSS. The example turns the inlining off (`"optimization": { "styles": { "inlineCritical": false } }` in `angular.json`); do the same, or allow that script's hash.
-- `connect-src`: add the API origin if it is not the same (`baseUrl`).
+- `connect-src`: add the API origin if it is not the same (`baseUrl`), and Sentry's ingest host (for example `https://*.ingest.sentry.io`) unless the app sends its events through a same-origin `tunnel` ([monitoring.md](monitoring.md#content-security-policy-and-ad-blockers)).
 - Fonts or images from other origins need their own entries.
 
 ## 4. Example: nginx
@@ -108,3 +109,4 @@ server {
 - [ ] Better Auth's `trustedOrigins`, `issuer` and `audience` use the real origin; cookies are `Secure`.
 - [ ] Signing out in one tab signs out the others; signing in as another user in one tab switches the others.
 - [ ] After a deployment, a tab opened before it can still navigate (it reloads once).
+- [ ] Error monitoring: the build has the DSN and release, its source maps are uploaded and no `.map` is served, and an error thrown from the console arrives in Sentry without query strings.

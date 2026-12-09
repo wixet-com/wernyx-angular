@@ -76,6 +76,25 @@ export class ApiError extends Error implements ApiErrorBody {
   }
 }
 
+/**
+ * What error monitoring needs from an `ApiError` (`provideErrorMonitoring({ context: apiErrorContext })`
+ * in `@wixet/monitoring`), or null for other errors:
+ *
+ * - tags: its stable code, its status and the `x-request-id`, to find the request in the server's logs;
+ * - group: code and status, so each kind of API failure is its own issue (every `ApiError` is thrown
+ *   from the interceptor, so their stack traces all look alike).
+ *
+ * Not the message or the field issues, which may echo what the user typed.
+ */
+export function apiErrorContext(
+  error: unknown,
+): { readonly tags: Readonly<Record<string, string>>; readonly group: readonly string[] } | null {
+  if (!isApiError(error)) return null;
+  const tags: Record<string, string> = { 'api.code': error.code, 'api.status': String(error.status) };
+  if (error.requestId) tags['api.request_id'] = error.requestId;
+  return { tags, group: ['api-error', error.code, String(error.status)] };
+}
+
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }

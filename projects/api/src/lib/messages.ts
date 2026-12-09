@@ -41,6 +41,7 @@ export const API_EN = {
       invalid_type: 'Invalid value type.',
       invalid_value: 'Invalid value.',
       unknown_field: 'Unknown field.',
+      non_control_character: 'Contains characters that are not allowed, such as tabs.',
     },
     /**
      * Texts with the limit: for the browser's own checks (`bodyRules`) and for the server's `length` and
@@ -91,6 +92,7 @@ export const API_ES: typeof API_EN = {
       invalid_type: 'Tipo de valor no válido.',
       invalid_value: 'Valor no válido.',
       unknown_field: 'Campo desconocido.',
+      non_control_character: 'Contiene caracteres no permitidos, como tabuladores.',
     },
     limits: {
       minLength: '{min, plural, one {Al menos # carácter.} other {Al menos # caracteres.}}',

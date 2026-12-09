@@ -1,0 +1,14 @@
+{
+  "name": "@wixet/monitoring",
+  "version": "0.1.0",
+  "description": "Provider-agnostic error monitoring for Angular: uncaught and reported errors, user and API context, behind a port each app connects to its provider",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/core": ">=22.2.0 <23"
+  },
+  "dependencies": {
+    "tslib": "2.8.1"
+  }
+}

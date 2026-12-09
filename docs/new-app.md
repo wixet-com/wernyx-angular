@@ -9,10 +9,10 @@ Until the libraries are published, they are installed as tarballs:
 ```sh
 # in wx-angular
 pnpm build:libs
-(cd dist/ui && pnpm pack) && (cd dist/api && pnpm pack) && (cd dist/auth && pnpm pack)
+(cd dist/ui && pnpm pack) && (cd dist/api && pnpm pack) && (cd dist/auth && pnpm pack) && (cd dist/monitoring && pnpm pack)
 # in the app
-pnpm add ../wx-angular/dist/ui/wixet-ui-0.1.0.tgz ../wx-angular/dist/api/wixet-api-0.1.0.tgz ../wx-angular/dist/auth/wixet-auth-0.1.0.tgz
-pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts
+pnpm add ../wx-angular/dist/ui/wixet-ui-0.1.0.tgz ../wx-angular/dist/api/wixet-api-0.1.0.tgz ../wx-angular/dist/auth/wixet-auth-0.1.0.tgz ../wx-angular/dist/monitoring/wixet-monitoring-0.1.0.tgz
+pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts @sentry/browser
 pnpm add -D orval tailwindcss @tailwindcss/postcss
 ```
 
@@ -29,6 +29,7 @@ Copy `app.config.ts` and change only:
 - `provideWixetApi({ baseUrl })` if the API is not behind `/api` on the same origin.
 - The sign-in adapter (`betterAuthAdapter({ baseURL })` or another, see [auth.md](auth.md)).
 - The icons you use by name.
+- Error monitoring: copy `monitoring.ts`, `sentry-reporter.ts` and their specs, report start-up failures from `main.ts` as the example does, and give the build its DSN and release ([monitoring.md](monitoring.md)).
 
 Keep `withNavigationErrorHandler(reloadOnStaleBuild())` in `provideRouter`: after a deployment, a tab left open loads the page again instead of failing on a chunk that no longer exists. To publish the app, follow [deployment.md](deployment.md) (one origin, caching and security headers).
 
@@ -58,7 +59,8 @@ declare module '@wixet/ui' { interface WxRegister { messages: typeof APP_EN } }
 - Listings: `listContract(listXQuery)` + `injectDataTable` + `injectListX(() => listParams(…))` (see `products-page.ts`; `users-page.ts` for searches with a minimum length).
 - Forms: Signal Forms + `bodyRules` with the generated rules of the body, and `serverErrors` for whatever the API still rejects (`422` on each field). See `product-drawer.ts`, `user-drawer.ts`.
 - Detail pages: the route parameter as an `input` and the matching `injectGetX` (see `product-page.ts`, `user-page.ts`).
-- Summaries, nested listings and account deletion: see `account-page.ts`.
+- Summaries, nested listings and account deletion: see `account-page.ts`. A listing nested in a detail page, with its own create, edit and delete: see `product-variants.ts`.
+- A delete the API refuses while something depends on it (`409 in_use`), offering to delete that first: see `product-removal.ts`.
 - After writing, one function that refreshes everything that depends on the change (see `product-cache.ts`).
 
 ## 6. Checks

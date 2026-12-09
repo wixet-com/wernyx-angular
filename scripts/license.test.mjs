@@ -8,7 +8,7 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const license = read('LICENSE');
 
-for (const library of ['ui', 'api', 'auth']) {
+for (const library of ['ui', 'api', 'auth', 'monitoring']) {
   test(`projects/${library} ships the repository's MIT license`, () => {
     assert.equal(read(`projects/${library}/LICENSE`), license);
     assert.equal(JSON.parse(read(`projects/${library}/package.json`)).license, 'MIT');

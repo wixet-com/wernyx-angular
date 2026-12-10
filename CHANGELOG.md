@@ -49,6 +49,10 @@ Each breaking entry is marked **(breaking)** and says how to migrate.
 - Code, comments, tests, error texts thrown by the libraries and documentation are now in English ([decision 0001](docs/decisions/0001-english-texts.md)). The Spanish dictionaries (`WX_ES`, `API_ES`) are kept. Applications that matched library error texts must match by `code` instead.
 - `WX_MESSAGES` in `@wixet/ui` is typed with the library's texts (the guaranteed minimum), so it compiles the same from sources as from the package with registered app dictionaries.
 
+### Fixed
+
+- `@wixet/api`: `wixet-api-lists` and `wixet-api-forms` wrote nothing when started from `node_modules/.bin`, where pnpm links the package through a symlink: they compared the real path of the module with the symlinked path they were started from. They now compare real paths.
+
 ### Removed
 
 - **(breaking)** The example app is no longer in this repository: `apps/example`, `e2e/` and the `start`, `api:pull`, `api:generate`, `api:check`, `api:coverage`, `api:outdated`, `e2e` and `e2e:install` scripts moved to [wx-angular-example](../wx-angular-example), a repository of its own next to this one ([decision 0008](docs/decisions/0008-example-app-repository.md)). To run the app or its end-to-end suite, clone it next to wx-angular and run `pnpm libs` there. It installs the libraries from `dist/` as an app does (`file:` plus `dependenciesMeta.*.injected`, [docs/new-app.md](docs/new-app.md)), and this repository's CI checks it against every change (`example` job). `pnpm check` here no longer includes the example, the generated client or API coverage; `pnpm build` builds the libraries.

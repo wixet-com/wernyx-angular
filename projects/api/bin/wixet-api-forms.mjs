@@ -13,6 +13,7 @@
  * and `minimum`/`maximum`. A body it cannot describe (inline schema, composition, a property without a
  * single type) is skipped with a warning: the server still validates it.
  */
+import { realpathSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { camel, literal, resolve, typeOf } from './wixet-api-lists.mjs';
@@ -128,7 +129,9 @@ async function main(argv) {
   );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// pnpm links the package into node_modules: the path the bin was started from is a symlink,
+// while import.meta.url is the real path of the module.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(`wixet-api-forms: ${error.message}`);
     process.exit(1);

@@ -12,6 +12,7 @@
  * It fails (exit 1) when a list does not have the shape of a wx-api `ListQuery`: better at generation
  * time than a table that asks for something the API rejects.
  */
+import { realpathSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -183,7 +184,9 @@ async function main(argv) {
   await writeFile(output, render(document, models));
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// pnpm links the package into node_modules: the path the bin was started from is a symlink,
+// while import.meta.url is the real path of the module.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(`wixet-api-lists: ${error.message}`);
     process.exit(1);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { listContract, listParams, nextCursor, type ListQuery } from './list';
 
-// The types and description orval and `wixet-api-lists` generate for `GET /products` of wx-api-example.
+// The types and description orval and `wx-api-lists` generate for `GET /products` of wx-api-example.
 interface ListProductsParams {
   limit?: number;
   after?: string;

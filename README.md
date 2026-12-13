@@ -2,22 +2,22 @@
 
 Base for Angular frontends on top of APIs built with [wx-api](../wx-api). It is to the frontend what wx-api is to the backend: four reusable libraries. The reference app that uses them against [wx-api-example](../wx-api-example) lives in its own repository, [wx-angular-example](../wx-angular-example), as wx-api-example does for wx-api.
 
-| Project               | Package                                 | What it is                                                                                                                                                                                                            |
-| --------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `projects/ui`         | `@wixet/ui` (+ `/data-table`, `/chart`) | Design system: Angular components with Tailwind 4, `--ui-*` tokens, light/dark themes, typed i18n and icons. Knows nothing about APIs or sign-in providers.                                                           |
-| `projects/api`        | `@wixet/api`                            | What every wx-api API has in common: interceptor (base URL, token, `ApiError`), TanStack Query, cursor listing contract, the contract's body rules and server errors in Signal Forms, and error texts.                |
-| `projects/auth`       | `@wixet/auth` (+ `/better-auth`)        | Provider-independent session (`WixetAuth`), guards and navigation. The Better Auth adapter is a separate entry point.                                                                                                 |
-| `projects/monitoring` | `@wixet/monitoring`                     | Error monitoring behind a port: uncaught errors, API failures the screens handle, an opaque user and the API's request id. It names no provider: the Sentry adapter is part of each app (wx-angular-example has one). |
+| Project               | Package                                  | What it is                                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects/ui`         | `@wernyx/ui` (+ `/data-table`, `/chart`) | Design system: Angular components with Tailwind 4, `--ui-*` tokens, light/dark themes, typed i18n and icons. Knows nothing about APIs or sign-in providers.                                                           |
+| `projects/api`        | `@wernyx/api`                            | What every wx-api API has in common: interceptor (base URL, token, `ApiError`), TanStack Query, cursor listing contract, the contract's body rules and server errors in Signal Forms, and error texts.                |
+| `projects/auth`       | `@wernyx/auth` (+ `/better-auth`)        | Provider-independent session (`WixetAuth`), guards and navigation. The Better Auth adapter is a separate entry point.                                                                                                 |
+| `projects/monitoring` | `@wernyx/monitoring`                     | Error monitoring behind a port: uncaught errors, API failures the screens handle, an opaque user and the API's request id. It names no provider: the Sentry adapter is part of each app (wx-angular-example has one). |
 
 ```
 wx-api OpenAPI ──orval──▶ injectListProducts and models
-                ──wixet-api-lists──▶ what each listing accepts (sort, limit, filters)
-                ──wixet-api-forms──▶ basic rules of each request body (required, length, range)
+                ──wx-api-lists──▶ what each listing accepts (sort, limit, filters)
+                ──wx-api-forms──▶ basic rules of each request body (required, length, range)
                                    │
-@wixet/api  ── interceptor: /api → baseUrl + Bearer + ApiError, TanStack Query, listContract, serverErrors
-@wixet/auth ── WixetAuth (Better Auth adapter) ── gives the token to @wixet/api and clears the cache when the user changes
-@wixet/ui   ── components; <wx-sign-in> talks to the session through a port (provideWxAuth)
-@wixet/monitoring ── uncaught errors and API 5xx (provideApiErrorReporting) → the app's reporter (Sentry in wx-angular-example), with the request id and an opaque user
+@wernyx/api  ── interceptor: /api → baseUrl + Bearer + ApiError, TanStack Query, listContract, serverErrors
+@wernyx/auth ── WixetAuth (Better Auth adapter) ── gives the token to @wernyx/api and clears the cache when the user changes
+@wernyx/ui   ── components; <wx-sign-in> talks to the session through a port (provideWxAuth)
+@wernyx/monitoring ── uncaught errors and API 5xx (provideApiErrorReporting) → the app's reporter (Sentry in wx-angular-example), with the request id and an opaque user
 ```
 
 ## Getting started
@@ -41,10 +41,10 @@ pnpm check          # format, types, tests, builds, packaging, Storybook and aut
 ## Documentation
 
 - [Creating an app from this base](docs/new-app.md)
-- [Data: orval, `@wixet/api` and TanStack Query](docs/api.md)
-- [Sign-in: `@wixet/auth` and adapters](docs/auth.md)
+- [Data: orval, `@wernyx/api` and TanStack Query](docs/api.md)
+- [Sign-in: `@wernyx/auth` and adapters](docs/auth.md)
 - [Developing the libraries](docs/development.md)
-- [Error monitoring: `@wixet/monitoring` and Sentry](docs/monitoring.md)
+- [Error monitoring: `@wernyx/monitoring` and Sentry](docs/monitoring.md)
 - [Deploying an app: one origin, caching and security headers](docs/deployment.md)
 - [Modern stack criteria](docs/ai/modern-stack.md)
 - [Decision log](docs/decisions/README.md)
@@ -53,7 +53,7 @@ pnpm check          # format, types, tests, builds, packaging, Storybook and aut
 
 ## Using it in another app
 
-Until they are published, an app installs them from a wx-angular checkout next to it, built with `pnpm build:libs`: `"@wixet/ui": "file:../wx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). wx-angular-example does exactly that, and this repository's CI checks it against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
+Until they are published, an app installs them from a wx-angular checkout next to it, built with `pnpm build:libs`: `"@wernyx/ui": "file:../wx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). wx-angular-example does exactly that, and this repository's CI checks it against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
 
 ## Status
 

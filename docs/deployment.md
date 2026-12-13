@@ -28,7 +28,7 @@ Better Auth in production: the app's origin in `trustedOrigins`, `issuer`/`audie
 
 Two rules around deployments:
 
-- **A missing asset is a `404`, never `index.html`.** Otherwise a tab still on the previous build gets HTML for a `.js` file. With a `404`, `reloadOnStaleBuild()` (from `@wixet/ui`, registered with `withNavigationErrorHandler`) loads the page again with the new build. It reloads at most once every 10 s.
+- **A missing asset is a `404`, never `index.html`.** Otherwise a tab still on the previous build gets HTML for a `.js` file. With a `404`, `reloadOnStaleBuild()` (from `@wernyx/ui`, registered with `withNavigationErrorHandler`) loads the page again with the new build. It reloads at most once every 10 s.
 - **Keep the previous build's hashed files for a while** (a few days) by adding the new files next to them rather than replacing the directory. Open tabs keep working until they navigate; the reload above covers whatever was pruned.
 
 In the browser, the API data cache is TanStack Query's, in memory only: nothing is stored on disk. It is cleared before another identity is published (`onIdentityChange: injectApiCacheReset()`), and `WixetAuth` tells the app's other tabs to check the session at once (`crossTab`, a `BroadcastChannel` named `wixet-auth`). Two apps on the same origin with different sessions need different `crossTab` names.

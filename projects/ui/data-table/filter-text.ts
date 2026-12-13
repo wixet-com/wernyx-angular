@@ -1,6 +1,6 @@
-import type { I18n } from '@wixet/ui';
-import { formatDateRange } from '@wixet/ui';
-import type { WxDateRange } from '@wixet/ui';
+import type { I18n } from '@wernyx/ui';
+import { formatDateRange } from '@wernyx/ui';
+import type { WxDateRange } from '@wernyx/ui';
 import type { WxFilterOption, WxFilterType, WxNumberRange } from './data-table-filters';
 import type { WxDataTableState, WxColumn } from './data-table-state';
 import type { RowData } from '@tanstack/angular-table';

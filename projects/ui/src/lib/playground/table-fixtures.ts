@@ -4,8 +4,8 @@
  */
 import { normalize } from '../select/text-match';
 import { isoDateOf, normalizeRange, type WxDateRange } from '../date/date-utils';
-import type { WxTableRequest } from '@wixet/ui/data-table';
-import type { WxFilterOption, WxNumberRange } from '@wixet/ui/data-table';
+import type { WxTableRequest } from '@wernyx/ui/data-table';
+import type { WxFilterOption, WxNumberRange } from '@wernyx/ui/data-table';
 
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'refunded';
 

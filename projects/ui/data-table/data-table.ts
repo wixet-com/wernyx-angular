@@ -11,17 +11,17 @@ import {
   output,
 } from '@angular/core';
 import { FlexRender, type Cell, type RowData } from '@tanstack/angular-table';
-import { I18n } from '@wixet/ui';
-import { TranslatePipe } from '@wixet/ui';
-import { WxButton } from '@wixet/ui';
-import { parseIsoDate } from '@wixet/ui';
-import { WxEmptyState } from '@wixet/ui';
-import { WxNativeSelect } from '@wixet/ui';
-import { WX_MOBILE_QUERY, injectMediaQuery } from '@wixet/ui';
-import { WxNotification } from '@wixet/ui';
-import { WxPopovers } from '@wixet/ui';
-import { WxSkeleton } from '@wixet/ui';
-import { WxTable, WxTableContainer } from '@wixet/ui';
+import { I18n } from '@wernyx/ui';
+import { TranslatePipe } from '@wernyx/ui';
+import { WxButton } from '@wernyx/ui';
+import { parseIsoDate } from '@wernyx/ui';
+import { WxEmptyState } from '@wernyx/ui';
+import { WxNativeSelect } from '@wernyx/ui';
+import { WX_MOBILE_QUERY, injectMediaQuery } from '@wernyx/ui';
+import { WxNotification } from '@wernyx/ui';
+import { WxPopovers } from '@wernyx/ui';
+import { WxSkeleton } from '@wernyx/ui';
+import { WxTable, WxTableContainer } from '@wernyx/ui';
 import {
   columnLabel,
   type WxColumn,
@@ -50,7 +50,7 @@ import {
   SearchX as LucideSearchX,
   SlidersHorizontal as LucideSlidersHorizontal,
 } from 'lucide';
-import { WxIcon } from '@wixet/ui';
+import { WxIcon } from '@wernyx/ui';
 
 /**
  * Custom template for the cells of a column (by its id):

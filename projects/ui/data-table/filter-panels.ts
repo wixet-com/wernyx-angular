@@ -1,10 +1,10 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
 import type { ColumnFiltersState } from '@tanstack/angular-table';
-import { TranslatePipe } from '@wixet/ui';
-import { WxButton } from '@wixet/ui';
-import { normalizeRange, type WxDateRange } from '@wixet/ui';
-import { WX_POPOVER } from '@wixet/ui';
+import { TranslatePipe } from '@wernyx/ui';
+import { WxButton } from '@wernyx/ui';
+import { normalizeRange, type WxDateRange } from '@wernyx/ui';
+import { WX_POPOVER } from '@wernyx/ui';
 import { textFitsLength, type WxFilterOption, type WxFilterType } from './data-table-filters';
 import { WxFilterEditor } from './filter-editor';
 

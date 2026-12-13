@@ -5,8 +5,8 @@ const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /** Stories import the library by its name (like an app); here, from the source code. */
 const libraryAliases = [
-  { find: /^@wixet\/ui$/, replacement: source('../src/public-api.ts') },
-  { find: /^@wixet\/ui\/(chart|data-table)$/, replacement: source('../$1/public-api.ts') },
+  { find: /^@wernyx\/ui$/, replacement: source('../src/public-api.ts') },
+  { find: /^@wernyx\/ui\/(chart|data-table)$/, replacement: source('../$1/public-api.ts') },
 ];
 
 /**

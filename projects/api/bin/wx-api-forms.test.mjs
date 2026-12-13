@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeBodies, render } from './wixet-api-forms.mjs';
+import { describeBodies, render } from './wx-api-forms.mjs';
 
 const json = (ref) => ({ content: { 'application/json': { schema: { $ref: ref } } } });
 
@@ -34,7 +34,7 @@ const schemas = {
   },
 };
 
-describe('wixet-api-forms', () => {
+describe('wx-api-forms', () => {
   it('describes each JSON body once, with the basic rules of each property', () => {
     const warnings = [];
     const bodies = describeBodies(
@@ -89,7 +89,7 @@ describe('wixet-api-forms', () => {
       }),
       './model',
     );
-    assert.match(output, /import type \{ BodyRules \} from '@wixet\/api';/);
+    assert.match(output, /import type \{ BodyRules \} from '@wernyx\/api';/);
     assert.match(output, /import type \{ ItemUpdate \} from '\.\/model';/);
     assert.match(
       output,

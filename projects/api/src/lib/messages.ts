@@ -2,7 +2,7 @@ import { isApiError } from './api-error';
 
 /*
  * Texts for the common wx-api errors, by their stable `code`. They have the shape of the
- * `provideI18n` messages of `@wixet/ui`, but do not depend on it: the app merges them with its own.
+ * `provideI18n` messages of `@wernyx/ui`, but do not depend on it: the app merges them with its own.
  *
  *   provideI18n({ en: { ...API_EN, ...APP_EN }, es: { ...API_ES, ...APP_ES } })
  *   i18n.t(apiErrorKey(error))

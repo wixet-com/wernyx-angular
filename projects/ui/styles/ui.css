@@ -1,10 +1,10 @@
 /*
- * @wixet/ui STYLES
+ * @wernyx/ui STYLES
  *
  * The app imports them after Tailwind, in its styles.css:
  *
  *   @import 'tailwindcss';
- *   @import '@wixet/ui/styles/ui.css';
+ *   @import '@wernyx/ui/styles/ui.css';
  *
  * Includes the themes (light and dark, via data-theme on <html>), the bridge between
  * tokens and Tailwind utilities, the base and the CSS that does not fit in utilities.

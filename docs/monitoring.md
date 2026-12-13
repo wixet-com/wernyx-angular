@@ -1,13 +1,13 @@
-# Error monitoring: `@wixet/monitoring`
+# Error monitoring: `@wernyx/monitoring`
 
-Errors in users' browsers go to an error monitoring service through an `ErrorReporter`, a port the app connects to its provider. `@wixet/monitoring` names no provider; wx-angular-example's adapter is for Sentry (sentry.io, self-hosted Sentry or GlitchTip) and lives in the app: [`src/app/sentry-reporter.ts`](../../wx-angular-example/src/app/sentry-reporter.ts). The reasons are in [decision 0007](decisions/0007-error-monitoring.md).
+Errors in users' browsers go to an error monitoring service through an `ErrorReporter`, a port the app connects to its provider. `@wernyx/monitoring` names no provider; wx-angular-example's adapter is for Sentry (sentry.io, self-hosted Sentry or GlitchTip) and lives in the app: [`src/app/sentry-reporter.ts`](../../wx-angular-example/src/app/sentry-reporter.ts). The reasons are in [decision 0007](decisions/0007-error-monitoring.md).
 
 ## What is reported
 
 | Source                                                                                | How                                                                                                                   | Tag `error.source` |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | Errors nobody handled: Angular's, window errors and unhandled promise rejections      | `provideErrorMonitoring` (an `ErrorHandler` that still logs to the console, and `provideBrowserGlobalErrorListeners`) | `uncaught`         |
-| API failures a screen handles (a list that shows "Could not load", a save that fails) | `provideApiErrorReporting` from `@wixet/api`, after TanStack Query's retries                                          | `reported`         |
+| API failures a screen handles (a list that shows "Could not load", a save that fails) | `provideApiErrorReporting` from `@wernyx/api`, after TanStack Query's retries                                         | `reported`         |
 | Anything else the app catches but did not expect                                      | `injectErrorReport()(error)`                                                                                          | `reported`         |
 
 `provideApiErrorReporting` reports by default (`isReportableApiFailure`):
@@ -29,7 +29,7 @@ provideErrorMonitoring(() => {
     reporter: dsn
       ? import('./sentry-reporter').then(({ sentryReporter }) => sentryReporter({ dsn, release, environment }))
       : null,
-    context: apiErrorContext, // from @wixet/api
+    context: apiErrorContext, // from @wernyx/api
     user: () => auth.user()?.id ?? null,
   };
 }),
@@ -57,7 +57,7 @@ bootstrapApplication(App, appConfig).catch((error: unknown) => {
 });
 ```
 
-`isErrorCaptured` (from `@wixet/monitoring`) says whether the `ErrorHandler` already received the error, so it is not reported twice. `reportBootstrapFailure` loads the adapter and sends the error with the tag `error.phase: bootstrap`. A build whose JavaScript the browser cannot even parse reports nothing: that is prevented with the build's browser targets, not with monitoring.
+`isErrorCaptured` (from `@wernyx/monitoring`) says whether the `ErrorHandler` already received the error, so it is not reported twice. `reportBootstrapFailure` loads the adapter and sends the error with the tag `error.phase: bootstrap`. A build whose JavaScript the browser cannot even parse reports nothing: that is prevented with the build's browser targets, not with monitoring.
 
 ### With the API's own errors
 
@@ -82,7 +82,7 @@ The example's Sentry adapter:
 
 - turns off the SDK's own data collection (`dataCollection`): user info, cookies, request headers, bodies and query parameters;
 - sends the user as `{ id }` only, and of the request headers only the `User-Agent` (the browser and the OS);
-- removes query strings and fragments (`withoutQuery` from `@wixet/monitoring`) from the page URL and from navigation and request breadcrumbs. The app keeps searches and filters there, such as `/users?f.last_name=…`;
+- removes query strings and fragments (`withoutQuery` from `@wernyx/monitoring`) from the page URL and from navigation and request breadcrumbs. The app keeps searches and filters there, such as `/users?f.last_name=…`;
 - drops console breadcrumbs and Sentry's global handlers (the `ErrorHandler` already reports those errors).
 
 The error's own message is sent as is. Do not put personal data in the messages of the errors you throw. An `ApiError`'s message is the server's generic text; its field issues are not sent.

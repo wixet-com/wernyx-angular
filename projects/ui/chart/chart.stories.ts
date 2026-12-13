@@ -1,6 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { type Meta, type StoryObj } from '@storybook/angular-vite';
-import { WxCard } from '@wixet/ui';
+import { WxCard } from '@wernyx/ui';
 import {
   DAILY_REQUESTS,
   MONTHLY_MINUTES,

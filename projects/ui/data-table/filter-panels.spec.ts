@@ -2,7 +2,7 @@ import '@angular/compiler';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { I18n } from '@wixet/ui';
+import { I18n } from '@wernyx/ui';
 import { textFitsLength } from './data-table-filters';
 import { WxFilterPopover, type WxFilterField } from './filter-panels';
 

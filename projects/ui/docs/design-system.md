@@ -59,7 +59,7 @@ The palette colours (`--wx-*`) are only used directly in the brand (`wx-logo`,
 - `text-4xl`+ in dashboards; invented decorative data or states ("All systems operational").
 - Arbitrary colours (`bg-[#…]`, `text-red-500`), emojis as icons.
 
-## Catalogue (`@wixet/ui`, `@wixet/ui/data-table`, `@wixet/ui/chart`)
+## Catalogue (`@wernyx/ui`, `@wernyx/ui/data-table`, `@wernyx/ui/chart`)
 
 | I need…                                 | Use                                                                                                                                                                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

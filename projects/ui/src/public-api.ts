@@ -1,10 +1,10 @@
 /*
- * Public API of @wixet/ui (main entry point).
+ * Public API of @wernyx/ui (main entry point).
  *
  * Pieces with heavy dependencies go in separate entry points, so that an app that
  * does not use them neither has to install nor load them:
- *   @wixet/ui/chart       ← echarts
- *   @wixet/ui/data-table  ← @tanstack/angular-table
+ *   @wernyx/ui/chart       ← echarts
+ *   @wernyx/ui/data-table  ← @tanstack/angular-table
  */
 
 // Language and texts

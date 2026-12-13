@@ -78,7 +78,7 @@ export class ApiError extends Error implements ApiErrorBody {
 
 /**
  * What error monitoring needs from an `ApiError` (`provideErrorMonitoring({ context: apiErrorContext })`
- * in `@wixet/monitoring`), or null for other errors:
+ * in `@wernyx/monitoring`), or null for other errors:
  *
  * - tags: its stable code, its status and the `x-request-id`, to find the request in the server's logs;
  * - group: code and status, so each kind of API failure is its own issue (every `ApiError` is thrown

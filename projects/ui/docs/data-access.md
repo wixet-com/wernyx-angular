@@ -10,9 +10,9 @@ The UI library presents data and emits state changes. It does not know resources
 4. The table does not download or filter all the rows of a paginated API in memory. The server applies authorization and filters **before** sorting and limiting.
 5. Decide the filter options in server mode: they cannot be inferred from a partial page as if it held the whole set.
 
-### With wx-api: orval + `@wixet/api`
+### With wx-api: orval + `@wernyx/api`
 
-The application uses orval to generate an `injectX` function per operation, and `wixet-api-lists` (from `@wixet/api`) to describe what each listing accepts. `listContract` reads sorting, limits and filters from that description, and `listParams` translates `request()` into the listing parameters:
+The application uses orval to generate an `injectX` function per operation, and `wx-api-lists` (from `@wernyx/api`) to describe what each listing accepts. `listContract` reads sorting, limits and filters from that description, and `listParams` translates `request()` into the listing parameters:
 
 ```ts
 const PRODUCTS = listContract(ListProductsQueryParams, { filters: { name: 'contains' } });

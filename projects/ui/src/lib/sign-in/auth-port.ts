@@ -1,9 +1,9 @@
 import { InjectionToken, type Provider, type Signal } from '@angular/core';
 
 /*
- * Authentication port of <wx-sign-in>. The library does not know @wixet/auth nor
+ * Authentication port of <wx-sign-in>. The library does not know @wernyx/auth nor
  * any provider: it describes what it needs and the app wires it. `WixetAuth`
- * (from @wixet/auth) already has this shape:
+ * (from @wernyx/auth) already has this shape:
  *
  *   providers: [provideWixetAuth(…), provideWxAuth(() => inject(WixetAuth))]
  *

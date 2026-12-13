@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { describeLists, pascal, render } from './wixet-api-lists.mjs';
+import { describeLists, pascal, render } from './wx-api-lists.mjs';
 
 const page = [
   {
@@ -31,7 +31,7 @@ function document(parameters, extra = {}) {
   };
 }
 
-describe('wixet-api-lists', () => {
+describe('wx-api-lists', () => {
   it('names the parameters type like orval', () => {
     assert.equal(pascal('list_user_products'), 'ListUserProducts');
     assert.equal(pascal('listUsers'), 'ListUsers');

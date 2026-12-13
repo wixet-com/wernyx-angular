@@ -2,7 +2,7 @@
 
 - **Status:** accepted; point 3 superseded by [0006](0006-contract-rules-in-the-browser.md)
 - **Date:** 2026-12-07
-- **Affected:** `@wixet/api` (`listContract`, `fieldIssueKey`, `wixet-api-lists`), `apps/example/orval.config.ts`, [API guide](../api.md)
+- **Affected:** `@wernyx/api` (`listContract`, `fieldIssueKey`, `wx-api-lists`), `apps/example/orval.config.ts`, [API guide](../api.md)
 - **Supersedes:** points 1, 3 and 4 of [0003](0003-generated-client-over-tanstack-query.md) where they mention zod
 
 ## Context
@@ -16,7 +16,7 @@ The contract is generated from the same Rust code that serves it, and the backen
 1. **orval generates only the `angular-query` client and the types.** No `client: 'zod'` output.
 2. **Responses are never validated at runtime.** A strict schema would turn a compatible backend change (a new field, a new enum value) into a failure in a frontend that is already deployed.
 3. **Bodies are validated by the server.** Its `422 validation_error` (`ApiErrorResponse`, one `ValidationIssue` list per field path) goes to each form control through `serverErrors`, so the rules live in one place.
-4. **What listings accept is generated as plain data.** `wixet-api-lists`, a bin of `@wixet/api`, reads the OpenAPI document and writes one `ListQuery<XParams>` constant per `ListQuery` operation, typed with the parameters type orval generates. A missing or extra filter, or a sort value the type does not have, fails to compile; `listContract` checks the rest at startup.
+4. **What listings accept is generated as plain data.** `wx-api-lists`, a bin of `@wernyx/api`, reads the OpenAPI document and writes one `ListQuery<XParams>` constant per `ListQuery` operation, typed with the parameters type orval generates. A missing or extra filter, or a sort value the type does not have, fails to compile; `listContract` checks the rest at startup.
 
 If a form ever needs instant validation in the browser, zod may be generated from the same contract **for that request body only**, never for responses.
 
@@ -34,4 +34,4 @@ If a form ever needs instant validation in the browser, zod may be generated fro
 - An invalid form is sent and the server answers `422`: one round trip instead of an instant message. Errors still appear on each field, with the same texts.
 - `listContract` takes the generated `ListQuery` description instead of a zod schema **(breaking)** for anyone who used 0.1.0 sources; `ZodObjectLike` is gone.
 - `fieldIssueKey` maps server codes and Angular's built-in validators (`required`, `email`, `minLength`/`maxLength`, `min`/`max`); it no longer reads zod issues.
-- `pnpm api:generate` runs orval and then `wixet-api-lists`; `pnpm api:check` covers both outputs.
+- `pnpm api:generate` runs orval and then `wx-api-lists`; `pnpm api:check` covers both outputs.

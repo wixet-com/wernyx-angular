@@ -1,5 +1,5 @@
 import type { ColumnFiltersState, SortingState } from '@tanstack/angular-table';
-import { normalizeRange, type WxDateRange } from '@wixet/ui';
+import { normalizeRange, type WxDateRange } from '@wernyx/ui';
 import { isEmptyFilterValue, type WxFilterType, type WxNumberRange } from './data-table-filters';
 
 /*

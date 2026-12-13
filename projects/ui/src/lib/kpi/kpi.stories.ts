@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { type Meta, type StoryObj } from '@storybook/angular-vite';
-import { WxChart } from '@wixet/ui/chart';
-import { sparklineOptions } from '@wixet/ui/chart';
+import { WxChart } from '@wernyx/ui/chart';
+import { sparklineOptions } from '@wernyx/ui/chart';
 import { DAILY_REQUESTS } from '../playground/chart-fixtures';
 import { WxKpi } from './kpi';
 

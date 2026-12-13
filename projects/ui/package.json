@@ -1,5 +1,5 @@
 {
-  "name": "@wixet/ui",
+  "name": "@wernyx/ui",
   "version": "0.1.0",
   "description": "Angular components (signals, Tailwind, WCAG AA): forms, dialogs, tables, charts, i18n and themes",
   "license": "MIT",

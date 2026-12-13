@@ -8,16 +8,16 @@ Until the libraries are published, the app installs them from a wx-angular check
 
 ```json
 "dependencies": {
-  "@wixet/api": "file:../wx-angular/dist/api",
-  "@wixet/auth": "file:../wx-angular/dist/auth",
-  "@wixet/monitoring": "file:../wx-angular/dist/monitoring",
-  "@wixet/ui": "file:../wx-angular/dist/ui"
+  "@wernyx/api": "file:../wx-angular/dist/api",
+  "@wernyx/auth": "file:../wx-angular/dist/auth",
+  "@wernyx/monitoring": "file:../wx-angular/dist/monitoring",
+  "@wernyx/ui": "file:../wx-angular/dist/ui"
 },
 "dependenciesMeta": {
-  "@wixet/api": { "injected": true },
-  "@wixet/auth": { "injected": true },
-  "@wixet/monitoring": { "injected": true },
-  "@wixet/ui": { "injected": true }
+  "@wernyx/api": { "injected": true },
+  "@wernyx/auth": { "injected": true },
+  "@wernyx/monitoring": { "injected": true },
+  "@wernyx/ui": { "injected": true }
 }
 ```
 
@@ -28,11 +28,11 @@ pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-aut
 pnpm add -D orval tailwindcss @tailwindcss/postcss
 ```
 
-`@wixet/ui/styles/ui.css` already includes `@source` for its templates.
+`@wernyx/ui/styles/ui.css` already includes `@source` for its templates.
 
 ## 2. Contract and client
 
-Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wixet-api-lists openapi.json src/api/list-queries.ts` and `wixet-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wixet/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see `package.json` and `scripts/`). The generated client is versioned, so a review shows what changed in the API.
+Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wx-api-lists openapi.json src/api/list-queries.ts` and `wx-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wernyx/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see `package.json` and `scripts/`). The generated client is versioned, so a review shows what changed in the API.
 
 ## 3. Configuration
 
@@ -49,7 +49,7 @@ Styles (`styles.css`):
 
 ```css
 @import 'tailwindcss';
-@import '@wixet/ui/styles/ui.css';
+@import '@wernyx/ui/styles/ui.css';
 ```
 
 And `public/boot.js` plus its `<script>` in `index.html`, to apply the theme and language before Angular starts.
@@ -61,7 +61,7 @@ And `public/boot.js` plus its `<script>` in `index.html`, to apply the theme and
 ```ts
 export const APP_EN = { ...WX_EN, ...API_EN, orders: { … } };
 export const APP_ES: Translation<typeof APP_EN> = { ...WX_ES, ...API_ES, orders: { … } };
-declare module '@wixet/ui' { interface WxRegister { messages: typeof APP_EN } }
+declare module '@wernyx/ui' { interface WxRegister { messages: typeof APP_EN } }
 ```
 
 ## 5. Screens
@@ -88,7 +88,7 @@ wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its ow
 ```markdown
 # [App] guidelines
 
-[App] is an Angular frontend built on wx-angular (`@wixet/ui`, `@wixet/api`, `@wixet/auth`, `@wixet/monitoring`) for [API], a wx-api API. Everything in the repository (code, comments, tests, docs, commit messages) is in English; the dictionaries of other languages are product content.
+[App] is an Angular frontend built on wx-angular (`@wernyx/ui`, `@wernyx/api`, `@wernyx/auth`, `@wernyx/monitoring`) for [API], a wx-api API. Everything in the repository (code, comments, tests, docs, commit messages) is in English; the dictionaries of other languages are product content.
 
 ## Authorship
 
@@ -104,7 +104,7 @@ wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its ow
 
 ## Libraries
 
-- Use the `@wixet/*` libraries through their public API; do not copy their code into the app. What any app would need is proposed to wx-angular, not patched here.
+- Use the `@wernyx/*` libraries through their public API; do not copy their code into the app. What any app would need is proposed to wx-angular, not patched here.
 - The error monitoring provider's adapter belongs to the app (`sentry-reporter.ts`).
 
 ## Code

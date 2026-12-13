@@ -38,7 +38,7 @@ export interface WixetAuthConfig {
   readonly adapter: AuthAdapter;
   /**
    * Runs before publishing another identity (sign in, sign out, user change): cancels and clears
-   * the previous user's data. With `@wixet/api`: `onIdentityChange: injectApiCacheReset()`.
+   * the previous user's data. With `@wernyx/api`: `onIdentityChange: injectApiCacheReset()`.
    */
   readonly onIdentityChange?: () => void | Promise<void>;
   /** Margin before `exp` to refresh the token. Defaults to 30 s. */
@@ -77,7 +77,7 @@ const ISSUED_LIMIT = 16;
  *
  *   @if (!auth.ready()) { loading } @else if (auth.user()) { app } @else { <wx-sign-in /> }
  *
- * Besides `<wx-sign-in>` (`provideWxAuth(() => inject(WixetAuth))`), it fulfils the `@wixet/api`
+ * Besides `<wx-sign-in>` (`provideWxAuth(() => inject(WixetAuth))`), it fulfils the `@wernyx/api`
  * credentials contract (`provideApiCredentials(() => inject(WixetAuth))`): the token lives only
  * in memory, is refreshed before it expires and there are never two refreshes at once.
  *
@@ -251,7 +251,7 @@ export class WixetAuth {
     return issues;
   }
 
-  // ---------- Credentials for the API (`ApiCredentials` contract of @wixet/api) ----------
+  // ---------- Credentials for the API (`ApiCredentials` contract of @wernyx/api) ----------
 
   /** Token for `Authorization: Bearer`, or null without a session. Only one request to the provider at a time. */
   async accessToken(
@@ -301,7 +301,7 @@ export class WixetAuth {
         // Same user per the provider: its `sub` is not the user id, so it cannot be compared.
         this.checkSubject = false;
         console.warn(
-          '[@wixet/auth] The token subject is not the user id; identity changes are only detected per tab.',
+          '[@wernyx/auth] The token subject is not the user id; identity changes are only detected per tab.',
         );
       });
       return null;
@@ -378,7 +378,7 @@ export class WixetAuth {
   }
 }
 
-const AUTH_CONFIG = new InjectionToken<() => WixetAuthConfig>('@wixet/auth: configuration');
+const AUTH_CONFIG = new InjectionToken<() => WixetAuthConfig>('@wernyx/auth: configuration');
 
 /**
  * Registers `WixetAuth` and checks the session at startup (without blocking startup: meanwhile,

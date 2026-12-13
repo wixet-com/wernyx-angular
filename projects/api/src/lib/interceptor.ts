@@ -17,7 +17,7 @@ export interface ApiEndpoint {
   readonly baseUrl: string | null;
 }
 
-export const API_ENDPOINT = new InjectionToken<ApiEndpoint>('@wixet/api: endpoint');
+export const API_ENDPOINT = new InjectionToken<ApiEndpoint>('@wernyx/api: endpoint');
 
 /** Does this request go to the API? Only those carry the token and are translated to `ApiError`. */
 export function isApiRequest(url: string, endpoint: ApiEndpoint): boolean {

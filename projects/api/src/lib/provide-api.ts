@@ -93,7 +93,7 @@ export interface ApiErrorReportingOptions {
 /**
  * Reports queries and mutations that end in error (after their retries), even when the screen shows
  * it to the user: those never reach Angular's `ErrorHandler`. The factory runs in an injection
- * context, e.g. `provideApiErrorReporting(() => injectErrorReport())` with `@wixet/monitoring`.
+ * context, e.g. `provideApiErrorReporting(() => injectErrorReport())` with `@wernyx/monitoring`.
  */
 export function provideApiErrorReporting(
   report: () => (error: unknown) => void,
@@ -137,7 +137,7 @@ export function injectApiCacheReset(): () => Promise<void> {
 function normalizePrefix(prefix: string): string {
   const trimmed = prefix.replace(/\/+$/, '');
   if (!trimmed.startsWith('/')) {
-    throw new Error(`[@wixet/api] prefix must start with "/": ${prefix}`);
+    throw new Error(`[@wernyx/api] prefix must start with "/": ${prefix}`);
   }
   return trimmed;
 }
@@ -145,7 +145,7 @@ function normalizePrefix(prefix: string): string {
 function normalizeBaseUrl(baseUrl: string): string {
   const url = new URL(baseUrl);
   if (url.search || url.hash || url.username || url.password) {
-    throw new Error('[@wixet/api] baseUrl does not accept a query, fragment or credentials');
+    throw new Error('[@wernyx/api] baseUrl does not accept a query, fragment or credentials');
   }
   return url.href.replace(/\/+$/, '');
 }

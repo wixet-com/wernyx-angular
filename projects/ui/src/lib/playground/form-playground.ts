@@ -17,7 +17,7 @@ import {
   WxSelectedTemplate,
   WxSwitch,
   wxSearch,
-} from '@wixet/ui';
+} from '@wernyx/ui';
 import {
   COUNTRIES,
   Country,

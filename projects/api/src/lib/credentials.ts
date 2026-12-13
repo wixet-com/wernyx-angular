@@ -2,7 +2,7 @@ import { InjectionToken, type Provider } from '@angular/core';
 
 /**
  * What the API needs from authentication, without knowing which provider is behind it.
- * `@wixet/auth` implements it (`WixetAuth`), but any other integration works:
+ * `@wernyx/auth` implements it (`WixetAuth`), but any other integration works:
  *
  *   provideApiCredentials(() => inject(WixetAuth))
  *
@@ -21,7 +21,7 @@ export interface ApiCredentials {
   unauthorized(token: string): void;
 }
 
-export const API_CREDENTIALS = new InjectionToken<ApiCredentials>('@wixet/api: credentials');
+export const API_CREDENTIALS = new InjectionToken<ApiCredentials>('@wernyx/api: credentials');
 
 /** `factory` runs in an injection context. */
 export function provideApiCredentials(factory: () => ApiCredentials): Provider {

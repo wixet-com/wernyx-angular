@@ -5,7 +5,7 @@ The libraries are developed with their own tests and Storybook; none of them nee
 ## In this repository
 
 ```sh
-pnpm storybook                       # component catalogue of @wixet/ui on http://localhost:6006
+pnpm storybook                       # component catalogue of @wernyx/ui on http://localhost:6006
 pnpm exec ng test ui --watch=false   # one library's tests (ui, auth, api, monitoring); pnpm test runs all
 pnpm typecheck                       # specs and Storybook, with the strict settings of the libraries
 pnpm build:libs                      # the four packages into dist/
@@ -32,4 +32,4 @@ If the example must change too (a renamed function, a new text key), that is a s
 
 ## Generators
 
-`wixet-api-lists` and `wixet-api-forms` (`projects/api/bin/`) are tested with `node --test` (`pnpm test:pack`) against small contracts in their tests. Against a real contract, regenerate the example's client with the new build: `pnpm libs && pnpm api:check` in wx-angular-example.
+`wx-api-lists` and `wx-api-forms` (`projects/api/bin/`) are tested with `node --test` (`pnpm test:pack`) against small contracts in their tests. Against a real contract, regenerate the example's client with the new build: `pnpm libs && pnpm api:check` in wx-angular-example.

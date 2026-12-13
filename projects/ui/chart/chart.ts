@@ -13,9 +13,9 @@ import {
   viewChild,
 } from '@angular/core';
 import type { EChartsType } from 'echarts/core';
-import { I18n } from '@wixet/ui';
-import { WxSkeleton } from '@wixet/ui';
-import { WxTheme } from '@wixet/ui';
+import { I18n } from '@wernyx/ui';
+import { WxSkeleton } from '@wernyx/ui';
+import { WxTheme } from '@wernyx/ui';
 import { withChartAria, type WxChartEvent, type WxChartOptions } from './chart-options';
 import { chartTheme, readChartTokens } from './chart-theme';
 

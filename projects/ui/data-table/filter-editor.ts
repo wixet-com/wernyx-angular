@@ -1,12 +1,12 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
-import { I18n } from '@wixet/ui';
-import { formatDateRange } from '@wixet/ui';
-import { TranslatePipe } from '@wixet/ui';
-import { WxCalendar } from '@wixet/ui';
-import { WxDatePresets } from '@wixet/ui';
-import { normalizeRange, type WxDateRange } from '@wixet/ui';
-import { WxField } from '@wixet/ui';
-import { WxInput } from '@wixet/ui';
+import { I18n } from '@wernyx/ui';
+import { formatDateRange } from '@wernyx/ui';
+import { TranslatePipe } from '@wernyx/ui';
+import { WxCalendar } from '@wernyx/ui';
+import { WxDatePresets } from '@wernyx/ui';
+import { normalizeRange, type WxDateRange } from '@wernyx/ui';
+import { WxField } from '@wernyx/ui';
+import { WxInput } from '@wernyx/ui';
 import {
   textFitsLength,
   type WxFilterOption,

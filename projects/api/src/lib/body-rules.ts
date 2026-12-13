@@ -48,7 +48,7 @@ type RuleFor<V> = [NonNullable<V>] extends [string]
     : OtherBodyRule;
 
 /**
- * The basic rules of a request body (`T`), one per field. `wixet-api-forms` generates them from the
+ * The basic rules of a request body (`T`), one per field. `wx-api-forms` generates them from the
  * OpenAPI document typed with the body type orval generates, so a missing field or a rule of the wrong
  * kind fails to compile.
  */

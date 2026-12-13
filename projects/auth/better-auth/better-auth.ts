@@ -12,7 +12,7 @@ import {
   type AuthStep,
   type AuthUser,
   type PasswordPolicy,
-} from '@wixet/auth';
+} from '@wernyx/auth';
 
 /*
  * Better Auth adapter (email and password, `jwt` plugin).

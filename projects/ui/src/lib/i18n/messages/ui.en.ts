@@ -1,4 +1,4 @@
-/** Texts of the @wixet/ui components. The app combines them with its own (see provideI18n). */
+/** Texts of the @wernyx/ui components. The app combines them with its own (see provideI18n). */
 export const WX_EN = {
   ui: {
     back: 'Back',

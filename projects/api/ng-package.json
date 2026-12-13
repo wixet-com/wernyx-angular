@@ -6,8 +6,8 @@
   },
   "assets": [
     { "input": ".", "glob": "README.md", "output": "." },
-    { "input": "bin", "glob": "wixet-api-lists.mjs", "output": "bin" },
-    { "input": "bin", "glob": "wixet-api-forms.mjs", "output": "bin" },
+    { "input": "bin", "glob": "wx-api-lists.mjs", "output": "bin" },
+    { "input": "bin", "glob": "wx-api-forms.mjs", "output": "bin" },
     { "input": ".", "glob": "LICENSE", "output": "." }
   ]
 }

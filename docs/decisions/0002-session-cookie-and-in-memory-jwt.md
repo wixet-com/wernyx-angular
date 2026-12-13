@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-06
-- **Affected:** `@wixet/auth`, `@wixet/auth/better-auth`, `@wixet/api` (interceptor), [auth guide](../auth.md)
+- **Affected:** `@wernyx/auth`, `@wernyx/auth/better-auth`, `@wernyx/api` (interceptor), [auth guide](../auth.md)
 
 ## Context
 

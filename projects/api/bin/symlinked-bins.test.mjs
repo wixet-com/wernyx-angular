@@ -6,16 +6,16 @@ import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// pnpm installs @wixet/api as a symlink, so `node_modules/.bin` starts each bin through it.
+// pnpm installs @wernyx/api as a symlink, so `node_modules/.bin` starts each bin through it.
 describe('the bins started through a symlink', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'wixet-api-bins-'));
+  const directory = mkdtempSync(join(tmpdir(), 'wx-api-bins-'));
   after(() => rmSync(directory, { recursive: true, force: true }));
   const contract = join(directory, 'openapi.json');
   writeFileSync(contract, JSON.stringify({ openapi: '3.1.0', paths: {} }));
   const linked = join(directory, 'bin');
   symlinkSync(dirname(fileURLToPath(import.meta.url)), linked, 'dir');
 
-  for (const bin of ['wixet-api-lists', 'wixet-api-forms']) {
+  for (const bin of ['wx-api-lists', 'wx-api-forms']) {
     it(`${bin} writes its output`, () => {
       const output = join(directory, `${bin}.ts`);
       execFileSync(process.execPath, [join(linked, `${bin}.mjs`), contract, output]);

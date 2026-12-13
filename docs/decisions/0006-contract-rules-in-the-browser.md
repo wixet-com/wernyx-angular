@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-07
-- **Affected:** `@wixet/api` (`bodyRules`, `BodyRules`, `fieldIssueText`, `wixet-api-forms`, `api.limits` texts), `apps/example` forms, [API guide](../api.md)
+- **Affected:** `@wernyx/api` (`bodyRules`, `BodyRules`, `fieldIssueText`, `wx-api-forms`, `api.limits` texts), `apps/example` forms, [API guide](../api.md)
 - **Supersedes:** point 3 of [0005](0005-no-runtime-schemas.md) ("bodies are validated by the server") and its closing note about generating zod for a form
 
 ## Context
@@ -13,7 +13,7 @@ Most of those mistakes are trivial: an empty required field, a value over `maxLe
 
 ## Decision
 
-1. **`wixet-api-forms`, a bin of `@wixet/api`, generates the basic rules of every JSON request body** from the OpenAPI document: `export const productCreateRequestRules: BodyRules<ProductCreateRequest> = {…}`. It keeps only `required`, `minLength`/`maxLength`, `format: email` and `minimum`/`maximum`; a body it cannot describe is skipped with a warning. `BodyRules<T>` is a mapped type over the model orval generates, so a missing field or a rule of the wrong kind fails to compile, and `pnpm api:check` fails when the file is stale.
+1. **`wx-api-forms`, a bin of `@wernyx/api`, generates the basic rules of every JSON request body** from the OpenAPI document: `export const productCreateRequestRules: BodyRules<ProductCreateRequest> = {…}`. It keeps only `required`, `minLength`/`maxLength`, `format: email` and `minimum`/`maximum`; a body it cannot describe is skipped with a warning. `BodyRules<T>` is a mapped type over the model orval generates, so a missing field or a rule of the wrong kind fails to compile, and `pnpm api:check` fails when the file is stale.
 2. **`bodyRules(path, rules)` applies them as Signal Forms validators** (`required`, `requiredError`, `minLengthError`, `maxLengthError`, `minError`, `maxError`, `emailError`). The form is not sent while they fail.
 3. **The browser is never stricter than wx-api.** Strings are measured after trimming the surrounding whitespace, in characters rather than UTF-16 units; the email check is a loose shape (`x@y`). A value these checks accept may still be rejected by the server.
 4. **The server stays the authority.** Its `422` still goes to each field with `serverErrors`; anything the browser does not check (cross-field rules, uniqueness, enum values, nested bodies) is only validated there.
@@ -34,6 +34,6 @@ Responses are still never validated at runtime, and there is still no zod (point
 ## Consequences
 
 - Empty, blank, too long or out-of-range fields are reported at once, with the limit, and no request is made.
-- `pnpm api:generate` runs orval, `wixet-api-lists` and `wixet-api-forms`; `pnpm api:check` covers the three outputs.
-- An app adds `wixet-api-forms openapi.json src/api/body-rules.ts` to its generation and passes the rules to `form()`.
+- `pnpm api:generate` runs orval, `wx-api-lists` and `wx-api-forms`; `pnpm api:check` covers the three outputs.
+- An app adds `wx-api-forms openapi.json src/api/body-rules.ts` to its generation and passes the rules to `form()`.
 - A `PATCH` form uses the update body's rules: its fields are optional, but a string with `minLength >= 1` cannot be blank, so a cleared field is reported in the browser instead of being sent.

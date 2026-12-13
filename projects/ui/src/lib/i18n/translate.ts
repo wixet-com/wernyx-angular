@@ -15,7 +15,7 @@ export type Translation<T> = Widen<T>;
  * Registry of the app dictionary. Without it only the library keys exist
  * (`ui.*`); the app extends it so its own keys are typed too:
  *
- *   declare module '@wixet/ui' {
+ *   declare module '@wernyx/ui' {
  *     interface WxRegister {
  *       messages: typeof APP_EN;
  *     }

@@ -1,6 +1,6 @@
-# Sign-in: `@wixet/auth`
+# Sign-in: `@wernyx/auth`
 
-`@wixet/auth` separates the app's session (`WixetAuth`) from the provider that opens it (an `AuthAdapter`). Changing provider means changing the adapter; screens, guards and the API client stay the same. The reasons for the token model are in [decision 0002](decisions/0002-session-cookie-and-in-memory-jwt.md).
+`@wernyx/auth` separates the app's session (`WixetAuth`) from the provider that opens it (an `AuthAdapter`). Changing provider means changing the adapter; screens, guards and the API client stay the same. The reasons for the token model are in [decision 0002](decisions/0002-session-cookie-and-in-memory-jwt.md).
 
 ```ts
 providers: [
@@ -9,8 +9,8 @@ providers: [
     onIdentityChange: injectApiCacheReset(),
   })),
   provideAuthNavigation({ homePath: '/products' }),
-  provideApiCredentials(() => inject(WixetAuth)), // @wixet/api asks here for the token
-  provideWxAuth(() => inject(WixetAuth)), // <wx-sign-in> from @wixet/ui
+  provideApiCredentials(() => inject(WixetAuth)), // @wernyx/api asks here for the token
+  provideWxAuth(() => inject(WixetAuth)), // <wx-sign-in> from @wernyx/ui
 ];
 ```
 
@@ -46,7 +46,7 @@ A tab that missed both still holds its previous token until it expires (15 minut
 
 Guards decide what is shown; the API protects the data.
 
-## Better Auth (`@wixet/auth/better-auth`)
+## Better Auth (`@wernyx/auth/better-auth`)
 
 ```ts
 betterAuthAdapter({

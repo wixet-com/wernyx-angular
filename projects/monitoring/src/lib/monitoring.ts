@@ -59,7 +59,7 @@ export interface ErrorMonitoringConfig {
   readonly reporter: ErrorReporter | Promise<ErrorReporter> | null;
   /** Errors that are not reported (they are still logged). */
   readonly ignore?: (error: unknown) => boolean;
-  /** Tags for an error, such as `apiErrorContext` from `@wixet/api`. */
+  /** Tags for an error, such as `apiErrorContext` from `@wernyx/api`. */
   readonly context?: (error: unknown) => ErrorContext | null;
   /**
    * The signed-in user's opaque id, read in a reactive context: when it changes, the adapter is told.

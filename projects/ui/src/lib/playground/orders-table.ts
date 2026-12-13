@@ -2,8 +2,8 @@ import { Component, Directive, booleanAttribute, computed, input } from '@angula
 import { injectQuery, keepPreviousData } from '@tanstack/angular-query-experimental';
 import { WxBadge } from '../badge/badge';
 import { WxButton } from '../button/button';
-import { WX_DATA_TABLE } from '@wixet/ui/data-table';
-import { injectDataTable, wxColumns, type WxTableRequest } from '@wixet/ui/data-table';
+import { WX_DATA_TABLE } from '@wernyx/ui/data-table';
+import { injectDataTable, wxColumns, type WxTableRequest } from '@wernyx/ui/data-table';
 import { ORDERS, ORDER_STATUSES, fakeFetchOrders, type Order } from './table-fixtures';
 
 const col = wxColumns<Order>();

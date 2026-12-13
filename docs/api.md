@@ -1,22 +1,22 @@
-# Data: orval, `@wixet/api` and TanStack Query
+# Data: orval, `@wernyx/api` and TanStack Query
 
-The app does not write HTTP calls: orval generates them from the API's OpenAPI document and `@wixet/api` provides what is common (where the API is, the token, errors and the cache). The reasons are in [decision 0003](decisions/0003-generated-client-over-tanstack-query.md).
+The app does not write HTTP calls: orval generates them from the API's OpenAPI document and `@wernyx/api` provides what is common (where the API is, the token, errors and the cache). The reasons are in [decision 0003](decisions/0003-generated-client-over-tanstack-query.md).
 
 ## 1. Generate the client
 
 `pnpm api:generate` writes, from `openapi.json`:
 
 - `src/api/endpoints/<tag>/` and `src/api/model/` (orval, `orval.config.ts` in wx-angular-example, split by tag): `injectListProducts`, `injectCreateProduct`… over `HttpClient` and TanStack Query, and the types.
-- `src/api/list-queries.ts` (`wixet-api-lists`, a bin of `@wixet/api`): what each listing accepts (`listProductsQuery`…), typed with orval's `XParams`.
-- `src/api/body-rules.ts` (`wixet-api-forms`, a bin of `@wixet/api`): the basic rules of each JSON request body (`productCreateRequestRules`…), typed with orval's model.
+- `src/api/list-queries.ts` (`wx-api-lists`, a bin of `@wernyx/api`): what each listing accepts (`listProductsQuery`…), typed with orval's `XParams`.
+- `src/api/body-rules.ts` (`wx-api-forms`, a bin of `@wernyx/api`): the basic rules of each JSON request body (`productCreateRequestRules`…), typed with orval's model.
 
 There are no runtime schemas (zod): types check the contract at compile time ([decision 0005](decisions/0005-no-runtime-schemas.md)). Forms check the contract's basic rules in the browser and the server validates the rest ([decision 0006](decisions/0006-contract-rules-in-the-browser.md)).
 
 ```sh
 # in an app
 orval --config orval.config.ts \
-  && wixet-api-lists openapi.json src/api/list-queries.ts \
-  && wixet-api-forms openapi.json src/api/body-rules.ts
+  && wx-api-lists openapi.json src/api/list-queries.ts \
+  && wx-api-forms openapi.json src/api/body-rules.ts
 ```
 
 `baseUrl: '/api'` makes every generated URL start with `/api`. It is not the real address: it is the prefix the interceptor recognizes.

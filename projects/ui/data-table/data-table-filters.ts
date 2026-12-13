@@ -3,8 +3,8 @@ import {
   filterFn_inNumberRange,
   filterFn_includesString,
 } from '@tanstack/angular-table';
-import { normalize } from '@wixet/ui';
-import { inRange, isoDateOf, normalizeRange, type WxDateRange } from '@wixet/ui';
+import { normalize } from '@wernyx/ui';
+import { inRange, isoDateOf, normalizeRange, type WxDateRange } from '@wernyx/ui';
 
 /*
  * FILTER TYPES of a column. Each type defines:

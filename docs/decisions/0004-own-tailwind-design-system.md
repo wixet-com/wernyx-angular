@@ -2,15 +2,15 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-06
-- **Affected:** `@wixet/ui`, [design system guide](../../projects/ui/docs/design-system.md)
+- **Affected:** `@wernyx/ui`, [design system guide](../../projects/ui/docs/design-system.md)
 
 ## Context
 
-An earlier frontend used Taiga UI; the following one built `@wixet/ui` on Tailwind with `--ui-*` tokens, inspired by Taiga's look and interaction details. Both are liked. Combining them in one application was considered and discarded: two styling systems, two sets of tokens and overlapping components.
+An earlier frontend used Taiga UI; the following one built `@wernyx/ui` on Tailwind with `--ui-*` tokens, inspired by Taiga's look and interaction details. Both are liked. Combining them in one application was considered and discarded: two styling systems, two sets of tokens and overlapping components.
 
 ## Decision
 
-`@wixet/ui` remains the design system: Angular components styled with Tailwind 4 and `--ui-*` tokens, accessibility from `@angular/aria` and the CDK, light and dark themes, typed i18n and Storybook. Taiga UI stays a source of inspiration for behaviour and visual detail, not a dependency.
+`@wernyx/ui` remains the design system: Angular components styled with Tailwind 4 and `--ui-*` tokens, accessibility from `@angular/aria` and the CDK, light and dark themes, typed i18n and Storybook. Taiga UI stays a source of inspiration for behaviour and visual detail, not a dependency.
 
 ## Rejected alternatives
 
@@ -22,5 +22,5 @@ An earlier frontend used Taiga UI; the following one built `@wixet/ui` on Tailwi
 
 ## Consequences
 
-- Components, accessibility and their tests are maintained here; new components are added to `@wixet/ui` with stories and tests.
+- Components, accessibility and their tests are maintained here; new components are added to `@wernyx/ui` with stories and tests.
 - Applications style their own screens with Tailwind utilities on the same tokens, so they follow the theme automatically.

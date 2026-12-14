@@ -1,6 +1,6 @@
 # Creating an app from this base
 
-[wx-angular-example](../../wx-angular-example) is the template: an app in its own repository that uses these libraries against wx-api-example. A new app does the same with its own API, and the file names below are the example's.
+The usual way to start an app is `new-app` in [wernyx-starter](https://github.com/wixet-com/wernyx-starter), which creates the backend and the frontend with these libraries already wired. This guide is for adding them to an app by hand. Its model is wernyx-starter's reference frontend (`reference/frontend`), an app that uses these libraries against the reference backend, and the file names below are its own.
 
 ## 1. Dependencies
 
@@ -21,7 +21,7 @@ Until the libraries are published, the app installs them from a wx-angular check
 }
 ```
 
-`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the example's `pnpm libs` does both). The lockfile does not change between builds.
+`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the reference app's `pnpm libs` does both). The lockfile does not change between builds.
 
 ```sh
 pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts @sentry/browser
@@ -38,10 +38,10 @@ Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval 
 
 Copy `app.config.ts` and change only:
 
-- `provideWixetApi({ baseUrl })` if the API is not behind `/api` on the same origin.
+- `provideWxApi({ baseUrl })` if the API is not behind `/api` on the same origin.
 - The sign-in adapter (`betterAuthAdapter({ baseURL })` or another, see [auth.md](auth.md)).
 - The icons you use by name.
-- Error monitoring: copy `monitoring.ts`, `sentry-reporter.ts` and their specs, report start-up failures from `main.ts` as the example does, and give the build its DSN and release ([monitoring.md](monitoring.md)).
+- Error monitoring: copy `monitoring.ts`, `sentry-reporter.ts` and their specs, report start-up failures from `main.ts` as the reference app does, and give the build its DSN and release ([monitoring.md](monitoring.md)).
 
 Keep `withNavigationErrorHandler(reloadOnStaleBuild())` in `provideRouter`: after a deployment, a tab left open loads the page again instead of failing on a chunk that no longer exists. To publish the app, follow [deployment.md](deployment.md) (one origin, caching and security headers).
 
@@ -77,7 +77,7 @@ declare module '@wernyx/ui' { interface WxRegister { messages: typeof APP_EN } }
 
 ## 6. Checks
 
-Copy the example's tests as a starting point: the listing contract test warns when the API changes, and the drawer tests cover creation, the checks made in the browser (nothing is sent) and `422` errors on each field against a simulated backend (`HttpTestingController`).
+Copy the reference app's tests as a starting point: the listing contract test warns when the API changes, and the drawer tests cover creation, the checks made in the browser (nothing is sent) and `422` errors on each field against a simulated backend (`HttpTestingController`).
 
 Copy `messages.spec.ts` too: it fails when the contract declares an error code without a text in every language. Copy `.prettierrc` and `.prettierignore`, and add `format:check` to the app's checks.
 
@@ -116,7 +116,7 @@ wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its ow
 
 ## Security
 
-- Never store or log tokens, cookies or credentials. The API token lives only in memory (`WixetAuth`) and is only sent to the API.
+- Never store or log tokens, cookies or credentials. The API token lives only in memory (`WxAuthSession`) and is only sent to the API.
 - Guards only decide which screen is shown; the API enforces permissions.
 - The development proxy's `Origin` rewrite never goes into a production configuration.
 

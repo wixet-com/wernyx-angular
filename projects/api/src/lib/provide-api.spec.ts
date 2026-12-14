@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { CancelledError, QueryClient } from '@tanstack/angular-query-experimental';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, CLIENT_ERROR_CODES } from './api-error';
-import { isReportableApiFailure, provideApiErrorReporting, provideWixetApi } from './provide-api';
+import { isReportableApiFailure, provideApiErrorReporting, provideWxApi } from './provide-api';
 
 const failure = (status: number, code: string) => new ApiError(status, { code, message: code });
 
@@ -36,7 +36,7 @@ describe('provideApiErrorReporting', () => {
     TestBed.configureTestingModule({
       providers: [
         provideZonelessChangeDetection(),
-        provideWixetApi(),
+        provideWxApi(),
         provideApiErrorReporting(() => report, filter ? { filter } : {}),
       ],
     });

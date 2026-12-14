@@ -34,7 +34,7 @@ export type AuthOperation =
   | 'forgotPassword'
   | 'resetPassword';
 
-export interface WixetAuthConfig {
+export interface WxAuthConfig {
   readonly adapter: AuthAdapter;
   /**
    * Runs before publishing another identity (sign in, sign out, user change): cancels and clears
@@ -48,7 +48,7 @@ export interface WixetAuthConfig {
   /**
    * `BroadcastChannel` name used to tell the app's other tabs that the identity changed (sign in, sign
    * out, another user), so they check the session at once instead of showing the previous user's data
-   * until their token expires. Defaults to `wixet-auth`; `false` turns it off. Apps sharing an origin
+   * until their token expires. Defaults to `wx-auth`; `false` turns it off. Apps sharing an origin
    * but not a session need different names.
    */
   readonly crossTab?: string | false;
@@ -72,18 +72,18 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ISSUED_LIMIT = 16;
 
 /**
- * Application session, independent of the provider. It is registered with `provideWixetAuth` and used
- * with `inject(WixetAuth)`:
+ * Application session, independent of the provider. It is registered with `provideWxAuthSession` and used
+ * with `inject(WxAuthSession)`:
  *
  *   @if (!auth.ready()) { loading } @else if (auth.user()) { app } @else { <wx-sign-in /> }
  *
- * Besides `<wx-sign-in>` (`provideWxAuth(() => inject(WixetAuth))`), it fulfils the `@wernyx/api`
- * credentials contract (`provideApiCredentials(() => inject(WixetAuth))`): the token lives only
+ * Besides `<wx-sign-in>` (`provideWxAuth(() => inject(WxAuthSession))`), it fulfils the `@wernyx/api`
+ * credentials contract (`provideApiCredentials(() => inject(WxAuthSession))`): the token lives only
  * in memory, is refreshed before it expires and there are never two refreshes at once.
  *
  * Methods never throw: they return `{ ok: true, … }` or `{ ok: false, error }`.
  */
-export class WixetAuth {
+export class WxAuthSession {
   private readonly adapter: AuthAdapter;
   private readonly onIdentityChange: () => void | Promise<void>;
   private readonly refreshMarginMs: number;
@@ -115,7 +115,7 @@ export class WixetAuth {
   /** The session has been checked at least once: input can now be validated and submitted. */
   readonly contractReady: Signal<boolean> = this.contractReadySignal.asReadonly();
 
-  constructor(config: WixetAuthConfig) {
+  constructor(config: WxAuthConfig) {
     this.adapter = config.adapter;
     this.onIdentityChange = config.onIdentityChange ?? (() => undefined);
     this.refreshMarginMs = config.refreshMarginMs ?? 30_000;
@@ -128,7 +128,7 @@ export class WixetAuth {
     );
     this.channel =
       config.crossTab !== false && typeof BroadcastChannel === 'function'
-        ? new BroadcastChannel(config.crossTab ?? 'wixet-auth')
+        ? new BroadcastChannel(config.crossTab ?? 'wx-auth')
         : null;
     if (this.channel) {
       this.channel.onmessage = (event: MessageEvent<unknown>) => {
@@ -139,7 +139,7 @@ export class WixetAuth {
     }
   }
 
-  /** Stops listening to other tabs. `provideWixetAuth` calls it when the app is destroyed. */
+  /** Stops listening to other tabs. `provideWxAuthSession` calls it when the app is destroyed. */
   dispose(): void {
     this.channel?.close();
   }
@@ -378,30 +378,30 @@ export class WixetAuth {
   }
 }
 
-const AUTH_CONFIG = new InjectionToken<() => WixetAuthConfig>('@wernyx/auth: configuration');
+const AUTH_CONFIG = new InjectionToken<() => WxAuthConfig>('@wernyx/auth: configuration');
 
 /**
- * Registers `WixetAuth` and checks the session at startup (without blocking startup: meanwhile,
+ * Registers `WxAuthSession` and checks the session at startup (without blocking startup: meanwhile,
  * `ready()` is false). `config` runs in an injection context:
  *
- *   provideWixetAuth(() => ({
+ *   provideWxAuthSession(() => ({
  *     adapter: betterAuthAdapter({ baseURL: `${location.origin}/auth` }),
  *     onIdentityChange: injectApiCacheReset(),
  *   }))
  */
-export function provideWixetAuth(config: () => WixetAuthConfig): EnvironmentProviders {
+export function provideWxAuthSession(config: () => WxAuthConfig): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: AUTH_CONFIG, useValue: config },
     {
-      provide: WixetAuth,
+      provide: WxAuthSession,
       useFactory: () => {
-        const auth = new WixetAuth(inject(AUTH_CONFIG)());
+        const auth = new WxAuthSession(inject(AUTH_CONFIG)());
         inject(DestroyRef).onDestroy(() => auth.dispose());
         return auth;
       },
     },
     provideEnvironmentInitializer(() => {
-      void inject(WixetAuth).refresh();
+      void inject(WxAuthSession).refresh();
     }),
   ]);
 }

@@ -23,6 +23,6 @@ A local hook can be skipped with `git commit --no-verify`: do not do it. If an a
 ## Before sending a change
 
 - `pnpm check` passes (format, types, tests, builds, package check, Storybook and authorship).
-- wx-angular-example still passes its checks against the new build (`pnpm libs && pnpm check` there; [docs/development.md](docs/development.md)), and its `pnpm e2e` if the change touches a flow it covers. If the example must change too, that is a change in its repository.
+- wernyx-starter's reference frontend still passes its checks against the new build (pinned in its `tooling/dependencies.lock`, then `pnpm libs && pnpm check` in `reference/frontend`; [docs/development.md](docs/development.md)), and `./dev reference verify` if the change touches a flow its end-to-end suite covers. If the reference app must change too, that is a change in wernyx-starter.
 - Visible changes have an entry under "Unreleased" in [`CHANGELOG.md`](CHANGELOG.md).
 - Design decisions between reasonable alternatives have a record in [`docs/decisions/`](docs/decisions/README.md).

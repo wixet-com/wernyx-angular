@@ -34,7 +34,7 @@ export function resolveApiUrl(url: string, endpoint: ApiEndpoint): string {
 }
 
 /**
- * Interceptor for API requests (registered by `provideWixetApi`):
+ * Interceptor for API requests (registered by `provideWxApi`):
  *
  * 1. It only acts on URLs with the API prefix; the rest (assets, third parties) passes through untouched
  *    and **never** receives the token.
@@ -43,7 +43,7 @@ export function resolveApiUrl(url: string, endpoint: ApiEndpoint): string {
  *    **once**; if it fails again, it notifies the credentials so they end that session.
  * 4. Converts any failure into `ApiError`.
  */
-export const wixetApiInterceptor: HttpInterceptorFn = (request, next) => {
+export const wxApiInterceptor: HttpInterceptorFn = (request, next) => {
   const endpoint = inject(API_ENDPOINT);
   if (!isApiRequest(request.url, endpoint)) return next(request);
   const credentials = inject(API_CREDENTIALS, { optional: true });

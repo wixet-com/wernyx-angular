@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { describe, expect, it, vi } from 'vitest';
 import type { AccessToken, AdapterResult, AuthAdapter, AuthUser } from './adapter';
-import { WixetAuth } from './auth';
+import { WxAuthSession } from './auth';
 
 const ANA: AuthUser = { id: 'u1', email: 'ana@example.com', name: 'Ana' };
 const LUIS: AuthUser = { id: 'u2', email: 'luis@example.com', name: 'Luis' };
@@ -47,9 +47,9 @@ function fakeAdapter(initial: AuthUser | null = null) {
   return adapter;
 }
 
-describe('WixetAuth', () => {
+describe('WxAuthSession', () => {
   it('is not ready until the session is known', async () => {
-    const auth = new WixetAuth({ crossTab: false, adapter: fakeAdapter(ANA) });
+    const auth = new WxAuthSession({ crossTab: false, adapter: fakeAdapter(ANA) });
     expect(auth.ready()).toBe(false);
     expect(auth.capabilities().signUp).toBe(false);
     await auth.refresh();
@@ -61,7 +61,7 @@ describe('WixetAuth', () => {
   it('clears the data before publishing another identity', async () => {
     const adapter = fakeAdapter();
     const seen: (AuthUser | null)[] = [];
-    const auth = new WixetAuth({
+    const auth = new WxAuthSession({
       crossTab: false,
       adapter,
       onIdentityChange: () => void seen.push(auth.user()),
@@ -78,7 +78,7 @@ describe('WixetAuth', () => {
   it('keeps the token until shortly before expiry and requests only one at a time', async () => {
     let now = 0;
     const adapter = fakeAdapter(ANA);
-    const auth = new WixetAuth({ crossTab: false, adapter, now: () => now });
+    const auth = new WxAuthSession({ crossTab: false, adapter, now: () => now });
     await auth.refresh();
     const [a, b] = await Promise.all([auth.accessToken(), auth.accessToken()]);
     expect(a).toBe('u1-t1');
@@ -93,7 +93,7 @@ describe('WixetAuth', () => {
 
   it('without a session does not request a token', async () => {
     const adapter = fakeAdapter();
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     expect(await auth.accessToken()).toBeNull();
     expect(adapter.accessToken).not.toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe('WixetAuth', () => {
 
   it('a token requested by the previous identity does not reach the new one', async () => {
     const adapter = fakeAdapter(ANA);
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     const slow = deferred<AdapterResult<AccessToken | null>>();
     adapter.accessToken.mockImplementationOnce(() => slow.promise);
@@ -115,7 +115,7 @@ describe('WixetAuth', () => {
 
   it('a 401 from the current identity checks the session again; a previous one is ignored', async () => {
     const adapter = fakeAdapter(ANA);
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     const anaToken = (await auth.accessToken())!;
     await auth.signOut();
@@ -133,7 +133,7 @@ describe('WixetAuth', () => {
 
   it('if the session is still alive after a 401, the user is not signed out', async () => {
     const adapter = fakeAdapter(ANA);
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     const token = (await auth.accessToken())!;
     auth.unauthorized(token);
@@ -147,7 +147,7 @@ describe('WixetAuth', () => {
       ok: false,
       error: { code: 'network_error', message: 'offline' },
     });
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     expect(await auth.signOut()).toEqual({
       ok: false,
@@ -158,7 +158,7 @@ describe('WixetAuth', () => {
 
   it('validates before submitting and rejects steps the provider does not have', async () => {
     const adapter = fakeAdapter();
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     const short = await auth.signUp({ email: 'ana@example.com', password: 'short' });
     expect(short).toMatchObject({
@@ -182,7 +182,7 @@ describe('WixetAuth', () => {
       ok: false,
       error: { code: 'network_error', message: 'offline' },
     });
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     expect(auth.ready()).toBe(true);
     expect(auth.user()).toBeNull();
@@ -222,11 +222,11 @@ function cookieSession(initial: AuthUser | null) {
 
 let channels = 0;
 
-describe('WixetAuth across tabs', () => {
+describe('WxAuthSession across tabs', () => {
   it('does not use a token of another user: it changes identity and clears the data first', async () => {
     const session = cookieSession(ANA);
     const seen: (AuthUser | null)[] = [];
-    const auth = new WixetAuth({
+    const auth = new WxAuthSession({
       crossTab: false,
       adapter: session.tab(),
       onIdentityChange: () => void seen.push(auth.user()),
@@ -250,7 +250,7 @@ describe('WixetAuth across tabs', () => {
       value: { token: 't', expiresAt: 1_000_000, subject: 'other-id' },
     }));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const auth = new WixetAuth({ crossTab: false, adapter });
+    const auth = new WxAuthSession({ crossTab: false, adapter });
     await auth.refresh();
     expect(await auth.accessToken()).toBeNull();
     await vi.waitFor(() => expect(warn).toHaveBeenCalledOnce());
@@ -260,10 +260,10 @@ describe('WixetAuth across tabs', () => {
   });
 
   it('tells the other tabs: they sign out or change user at once', async () => {
-    const crossTab = `wixet-auth-test-${++channels}`;
+    const crossTab = `wx-auth-test-${++channels}`;
     const session = cookieSession(ANA);
-    const first = new WixetAuth({ crossTab, adapter: session.tab() });
-    const second = new WixetAuth({ crossTab, adapter: session.tab() });
+    const first = new WxAuthSession({ crossTab, adapter: session.tab() });
+    const second = new WxAuthSession({ crossTab, adapter: session.tab() });
     try {
       await Promise.all([first.refresh(), second.refresh()]);
       expect(second.user()).toEqual(ANA);
@@ -280,9 +280,9 @@ describe('WixetAuth across tabs', () => {
   });
 
   it('ignores messages that are not an identity change, and can be turned off', async () => {
-    const crossTab = `wixet-auth-test-${++channels}`;
+    const crossTab = `wx-auth-test-${++channels}`;
     const adapter = fakeAdapter(ANA);
-    const auth = new WixetAuth({ crossTab, adapter });
+    const auth = new WxAuthSession({ crossTab, adapter });
     const other = new BroadcastChannel(crossTab);
     try {
       await auth.refresh();

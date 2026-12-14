@@ -6,7 +6,7 @@
 
 ## Context
 
-The libraries were brought over from an earlier project written in Spanish: comments, guides, test names and error texts. `wx-api`, the backend this repository is the counterpart of, writes everything in English ([its record 0003](../../../wx-api/docs/decisions/0003-english-texts.md)), and its error `message` texts already arrive in English. Mixing both languages across the stack would make the base harder to adopt and to read next to the backend.
+The libraries were brought over from an earlier project written in Spanish: comments, guides, test names and error texts. `wx-api`, the backend this repository is the counterpart of, writes everything in English ([its record 0003](https://github.com/wixet-com/wernyx/blob/main/crates/wx-api/docs/decisions/0003-english-texts.md)), and its error `message` texts already arrive in English. Mixing both languages across the stack would make the base harder to adopt and to read next to the backend.
 
 ## Decision
 

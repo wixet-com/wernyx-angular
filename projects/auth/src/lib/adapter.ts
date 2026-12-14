@@ -1,7 +1,7 @@
 /*
- * Contract between `WixetAuth` and an identity provider. The adapter only translates calls: it keeps no
+ * Contract between `WxAuthSession` and an identity provider. The adapter only translates calls: it keeps no
  * state, does not decide when to refresh and never throws (it returns `{ ok: false, error }`). Everything
- * else (session in signals, token cache, user change, late 401s) lives only once in `WixetAuth`.
+ * else (session in signals, token cache, user change, late 401s) lives only once in `WxAuthSession`.
  *
  * For another provider (Cognito, Keycloak…) writing another adapter is enough.
  */
@@ -70,7 +70,7 @@ export interface AccessToken {
   /**
    * Whose token it is (the JWT `sub`), comparable with `AuthUser.id`. Adapters whose session is shared
    * between tabs (a cookie) should fill it: if another tab signed in as someone else, the token belongs
-   * to that user, and `WixetAuth` changes identity instead of using it under the previous one.
+   * to that user, and `WxAuthSession` changes identity instead of using it under the previous one.
    */
   readonly subject?: string;
 }

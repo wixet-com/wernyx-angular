@@ -6,7 +6,7 @@ The app does not write HTTP calls: orval generates them from the API's OpenAPI d
 
 `pnpm api:generate` writes, from `openapi.json`:
 
-- `src/api/endpoints/<tag>/` and `src/api/model/` (orval, `orval.config.ts` in wx-angular-example, split by tag): `injectListProducts`, `injectCreateProduct`… over `HttpClient` and TanStack Query, and the types.
+- `src/api/endpoints/<tag>/` and `src/api/model/` (orval, `orval.config.ts` in the reference frontend, split by tag): `injectListProducts`, `injectCreateProduct`… over `HttpClient` and TanStack Query, and the types.
 - `src/api/list-queries.ts` (`wx-api-lists`, a bin of `@wernyx/api`): what each listing accepts (`listProductsQuery`…), typed with orval's `XParams`.
 - `src/api/body-rules.ts` (`wx-api-forms`, a bin of `@wernyx/api`): the basic rules of each JSON request body (`productCreateRequestRules`…), typed with orval's model.
 
@@ -21,7 +21,7 @@ orval --config orval.config.ts \
 
 `baseUrl: '/api'` makes every generated URL start with `/api`. It is not the real address: it is the prefix the interceptor recognizes.
 
-The app's scripts around it, as wx-angular-example has them (`package.json` and `scripts/`):
+The app's scripts around it, as wernyx-starter's reference frontend has them (`package.json` and `scripts/`):
 
 ```sh
 pnpm api:pull && pnpm api:generate   # new contract → new client
@@ -30,18 +30,18 @@ pnpm api:coverage                    # every operation is used by the app (part 
 pnpm api:outdated                    # openapi.json matches the API's own contract
 ```
 
-`api:coverage` keeps wx-angular-example in step with wx-api-example: when the API gains an operation, the check fails until a screen uses its `injectX` (or the operation is listed, with a reason, in `SKIPPED` in its `scripts/api-coverage.mjs`). An app made from this base can keep the same check.
+`api:coverage` keeps the reference frontend in step with the reference backend: when the API gains an operation, the check fails until a screen uses its `injectX` (or the operation is listed, with a reason, in `SKIPPED` in its `scripts/api-coverage.mjs`). An app made from this base can keep the same check.
 
 ## 2. Register the API
 
 ```ts
 providers: [
-  provideWixetApi({ baseUrl: environment.apiUrl }), // without baseUrl: same origin (/api/...)
-  provideApiCredentials(() => inject(WixetAuth)), // who provides the token
+  provideWxApi({ baseUrl: environment.apiUrl }), // without baseUrl: same origin (/api/...)
+  provideApiCredentials(() => inject(WxAuthSession)), // who provides the token
 ];
 ```
 
-`provideWixetApi` registers `HttpClient` (with `fetch`) and TanStack Query with a sensible `QueryClient` (30 s `staleTime`, retries only for transient errors, no retries for mutations). It accepts its own `interceptors` (they run first) and its own `queryClient`.
+`provideWxApi` registers `HttpClient` (with `fetch`) and TanStack Query with a sensible `QueryClient` (30 s `staleTime`, retries only for transient errors, no retries for mutations). It accepts its own `interceptors` (they run first) and its own `queryClient`.
 
 The interceptor only touches URLs with the prefix:
 
@@ -99,8 +99,8 @@ save() {
 - The server stays the authority: whatever the browser does not check (uniqueness, cross-field rules, enums, nested bodies) comes back as a `422` that `serverErrors` puts on the field.
 - Editing sends a `PATCH` with the changed fields only: `changedValues(form)` (a field left out keeps its value; wx-api rejects `null`). Use the update body's rules (`productUpdateRequestRules`): a cleared field is then reported in the browser; `{}` means nothing to send.
 - `serverErrors` puts each problem of a `422 validation_error` on its field (`name`, `child.name`, `children[0].name`); anything that is not about a field (`404`, `409`…) goes to the root form. An error that is not an `ApiError` is rethrown.
-- `fieldIssueKey(error)` gives the common text key (`api.issues.length`, `required`, `range`, `email`, `url`) for a server error or an Angular validator. `fieldIssueText(error)` also gives the limit of a length or range checked in the browser (`api.limits.maxLength` with `{ max: 100 }` → "At most 100 characters."); the example uses it in `injectFieldError()`.
-- After writing, invalidate whatever depends on the change: `queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() })`. When several queries depend on it (both product listings and the account summary in the example), gather them in one function, like `injectProductsChanged()` in wx-angular-example's `src/app/products/product-cache.ts`.
+- `fieldIssueKey(error)` gives the common text key (`api.issues.length`, `required`, `range`, `email`, `url`) for a server error or an Angular validator. `fieldIssueText(error)` also gives the limit of a length or range checked in the browser (`api.limits.maxLength` with `{ max: 100 }` → "At most 100 characters."); the reference app uses it in `injectFieldError()`.
+- After writing, invalidate whatever depends on the change: `queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() })`. When several queries depend on it (both product listings and the account summary in the reference app), gather them in one function, like `injectProductsChanged()` in the reference frontend's [`src/app/products/product-cache.ts`](https://github.com/wixet-com/wernyx-starter/blob/main/reference/frontend/src/app/products/product-cache.ts).
 
 ## 5. Error texts
 
@@ -120,7 +120,7 @@ readonly notLinked = computed(() => this.me.error()?.code === 'account_not_linke
 
 The union describes the API only: at runtime the error is always an `ApiError`, which can also be `network_error` (no connection) or `unexpected_response`, codes the contract cannot list.
 
-Every `422` is `validation_error`, with `errors` keyed by path (`name`, `address.city`, `items[0].name`) and `__all__` for the whole body; `serverErrors` puts each one on its field or on the form. `403 account_not_linked` means the sign-in is valid but the API has no account for that identity (for example, a profile without a name): the example says it once, in the shell.
+Every `422` is `validation_error`, with `errors` keyed by path (`name`, `address.city`, `items[0].name`) and `__all__` for the whole body; `serverErrors` puts each one on its field or on the form. `403 account_not_linked` means the sign-in is valid but the API has no account for that identity (for example, a profile without a name): the reference app says it once, in the shell.
 
 App-specific codes need their text in every language, added to `api.errors` without losing the common ones:
 
@@ -130,8 +130,8 @@ api: { ...API_EN.api, errors: { ...API_EN.api.errors, user_in_use: 'This user st
 
 Every text is the app's, in the user's language: the server's `message` is always English and is never shown. A `length` or `range` issue carries its limits in `params` (`{ min: 1, max: 100 }`); `fieldIssueText` turns them into `api.limits` texts ("At most 100 characters."), choosing the bound the field's value broke, with numbers formatted per language. A field problem with a code that has no text shows `api.issues.invalid_value` ("Invalid value."), and an error with an unknown code shows `api.errors.generic`. If the API has its own issue codes (a custom validator), add their texts to `api.issues` and declare them: `fieldIssueText(error, { issueCodes: ['dates'] })`.
 
-A new language is one more dictionary typed as `typeof APP_EN`, so a missing key fails to compile. The example's `messages.spec.ts` also fails when the contract declares an error code (any `ApiErrorResponseXCode` orval generates) that has no text in `api.errors`, so a new backend code cannot reach a screen untranslated.
+A new language is one more dictionary typed as `typeof APP_EN`, so a missing key fails to compile. The reference app's `messages.spec.ts` also fails when the contract declares an error code (any `ApiErrorResponseXCode` orval generates) that has no text in `api.errors`, so a new backend code cannot reach a screen untranslated.
 
 ## Cache and user changes
 
-When the identity changes (sign in, sign out, another user), `injectApiCacheReset()` cancels in-flight requests and clears the cache **before** the new user is published. It is wired in `provideWixetAuth({ onIdentityChange })`.
+When the identity changes (sign in, sign out, another user), `injectApiCacheReset()` cancels in-flight requests and clears the cache **before** the new user is published. It is wired in `provideWxAuthSession({ onIdentityChange })`.

@@ -9,7 +9,7 @@ import {
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Router, type CanMatchFn, type UrlTree } from '@angular/router';
 import { filter, map, take, type Observable } from 'rxjs';
-import { WixetAuth } from './auth';
+import { WxAuthSession } from './auth';
 
 /**
  * Routes that require a session. Waits to know whether there is one and, if not, goes to `loginPath`
@@ -59,14 +59,14 @@ export interface AuthNavigationOptions {
  * sign-in screen with the current route in `returnUrl`; on sign-in from that screen, to `returnUrl` or home.
  * Guards decide when navigating; this, when the session changes with the screen already rendered.
  *
- *   providers: [provideWixetAuth(…), provideRouter(routes), provideAuthNavigation()]
+ *   providers: [provideWxAuthSession(…), provideRouter(routes), provideAuthNavigation()]
  */
 export function provideAuthNavigation(options: AuthNavigationOptions = {}): EnvironmentProviders {
   const loginPath = options.loginPath ?? '/login';
   const homePath = options.homePath ?? '/';
   return makeEnvironmentProviders([
     provideEnvironmentInitializer(() => {
-      const auth = inject(WixetAuth);
+      const auth = inject(WxAuthSession);
       const router = inject(Router);
       // undefined: the user is not known yet (the first response is not a change).
       let previous: string | null | undefined;
@@ -95,7 +95,7 @@ export function provideAuthNavigation(options: AuthNavigationOptions = {}): Envi
 function whenReady(
   decide: (signedIn: boolean) => boolean | UrlTree,
 ): Observable<boolean | UrlTree> {
-  const auth = inject(WixetAuth);
+  const auth = inject(WxAuthSession);
   return toObservable(auth.ready).pipe(
     filter(Boolean),
     take(1),

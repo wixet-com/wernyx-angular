@@ -1,6 +1,6 @@
 # Modern stack criteria
 
-New code, the libraries and the example app use the recommended techniques for the installed versions (Angular 22, TanStack Query 5, Tailwind 4, Better Auth 1.7).
+New code, the libraries and the reference app use the recommended techniques for the installed versions (Angular 22, TanStack Query 5, Tailwind 4, Better Auth 1.7).
 
 ## How to decide
 

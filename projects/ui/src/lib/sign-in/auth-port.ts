@@ -2,10 +2,10 @@ import { InjectionToken, type Provider, type Signal } from '@angular/core';
 
 /*
  * Authentication port of <wx-sign-in>. The library does not know @wernyx/auth nor
- * any provider: it describes what it needs and the app wires it. `WixetAuth`
+ * any provider: it describes what it needs and the app wires it. `WxAuthSession`
  * (from @wernyx/auth) already has this shape:
  *
- *   providers: [provideWixetAuth(…), provideWxAuth(() => inject(WixetAuth))]
+ *   providers: [provideWxAuthSession(…), provideWxAuth(() => inject(WxAuthSession))]
  *
  * If the server contract changes and stops fitting, the app does not compile.
  */
@@ -75,7 +75,7 @@ export interface WxAuth {
 
 export const WX_AUTH = new InjectionToken<WxAuth>('WX_AUTH');
 
-/** `factory` runs in an injection context: `provideWxAuth(() => inject(WixetAuth))`. */
+/** `factory` runs in an injection context: `provideWxAuth(() => inject(WxAuthSession))`. */
 export function provideWxAuth(factory: () => WxAuth): Provider {
   return { provide: WX_AUTH, useFactory: factory };
 }

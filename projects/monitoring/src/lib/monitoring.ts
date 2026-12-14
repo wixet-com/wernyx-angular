@@ -179,7 +179,7 @@ export class MonitoringErrorHandler extends ErrorHandler {
  *
  * ```ts
  * provideErrorMonitoring(() => {
- *   const auth = inject(WixetAuth);
+ *   const auth = inject(WxAuthSession);
  *   return {
  *     reporter: import('./sentry-reporter').then((m) => m.sentryReporter({ dsn })),
  *     context: apiErrorContext,

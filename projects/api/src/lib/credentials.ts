@@ -2,9 +2,9 @@ import { InjectionToken, type Provider } from '@angular/core';
 
 /**
  * What the API needs from authentication, without knowing which provider is behind it.
- * `@wernyx/auth` implements it (`WixetAuth`), but any other integration works:
+ * `@wernyx/auth` implements it (`WxAuthSession`), but any other integration works:
  *
- *   provideApiCredentials(() => inject(WixetAuth))
+ *   provideApiCredentials(() => inject(WxAuthSession))
  *
  * Without registered credentials, requests go out without `Authorization`.
  */

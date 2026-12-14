@@ -1,20 +1,20 @@
 # Sign-in: `@wernyx/auth`
 
-`@wernyx/auth` separates the app's session (`WixetAuth`) from the provider that opens it (an `AuthAdapter`). Changing provider means changing the adapter; screens, guards and the API client stay the same. The reasons for the token model are in [decision 0002](decisions/0002-session-cookie-and-in-memory-jwt.md).
+`@wernyx/auth` separates the app's session (`WxAuthSession`) from the provider that opens it (an `AuthAdapter`). Changing provider means changing the adapter; screens, guards and the API client stay the same. The reasons for the token model are in [decision 0002](decisions/0002-session-cookie-and-in-memory-jwt.md).
 
 ```ts
 providers: [
-  provideWixetAuth(() => ({
+  provideWxAuthSession(() => ({
     adapter: betterAuthAdapter({ baseURL: `${location.origin}/auth` }),
     onIdentityChange: injectApiCacheReset(),
   })),
   provideAuthNavigation({ homePath: '/products' }),
-  provideApiCredentials(() => inject(WixetAuth)), // @wernyx/api asks here for the token
-  provideWxAuth(() => inject(WixetAuth)), // <wx-sign-in> from @wernyx/ui
+  provideApiCredentials(() => inject(WxAuthSession)), // @wernyx/api asks here for the token
+  provideWxAuth(() => inject(WxAuthSession)), // <wx-sign-in> from @wernyx/ui
 ];
 ```
 
-## `WixetAuth`
+## `WxAuthSession`
 
 - Signals: `ready` (whether there is a session is known and the cache is clean), `user`, `pending`, `capabilities` (`signUp`, `passwordReset`) and `passwordPolicy`.
 - Steps: `signIn`, `signUp`, `confirmSignUp`, `respond` (MFA or new password), `forgotPassword`, `resetPassword`, `signOut`. None of them throws: they return `{ ok: true, step }` or `{ ok: false, error: { code, message } }`. What the provider does not support answers `unsupported_step`.
@@ -22,13 +22,13 @@ providers: [
 - `accessToken()` returns a valid token for the API: it keeps it in memory and renews it 30 s before it expires (`refreshMarginMs`); concurrent requests share a single renewal.
 - `unauthorized(token)` (called by the interceptor after a `401` the retry does not fix) only checks the session again if the token belonged to the current identity.
 
-When the identity changes, `WixetAuth` invalidates pending work, sets `ready` to false, waits for `onIdentityChange` (clearing the cache) and then publishes the user. Nobody sees the previous user's data.
+When the identity changes, `WxAuthSession` invalidates pending work, sets `ready` to false, waits for `onIdentityChange` (clearing the cache) and then publishes the user. Nobody sees the previous user's data.
 
 ### Several tabs
 
-The provider's session (a cookie) is shared by every tab, but each tab has its own `WixetAuth`, token and cache. Two mechanisms keep them in step:
+The provider's session (a cookie) is shared by every tab, but each tab has its own `WxAuthSession`, token and cache. Two mechanisms keep them in step:
 
-- **Messages between tabs.** After publishing another identity, `WixetAuth` posts it on a `BroadcastChannel` (`crossTab`, `wixet-auth` by default; `false` turns it off). The other tabs check the session at once: signing out in one tab signs out the rest, and signing in as someone else switches them, clearing their cache first. Apps on the same origin with different sessions need different names.
+- **Messages between tabs.** After publishing another identity, `WxAuthSession` posts it on a `BroadcastChannel` (`crossTab`, `wx-auth` by default; `false` turns it off). The other tabs check the session at once: signing out in one tab signs out the rest, and signing in as someone else switches them, clearing their cache first. Apps on the same origin with different sessions need different names.
 - **The token's owner.** If the adapter fills `AccessToken.subject` (the Better Auth one reads the JWT `sub`) and it is not the current user, the token is not used: the session is checked again and the identity changes first. This also covers tabs that missed the message (a browser without `BroadcastChannel`, a tab that was asleep). If the provider's `sub` turns out not to be the user id, the check turns itself off with a console warning.
 
 A tab that missed both still holds its previous token until it expires (15 minutes in the reference configuration, decision 0002): the API accepts it, so it shows that user's data, never another's.
@@ -62,7 +62,7 @@ betterAuthAdapter({
 - Password recovery disabled (`passwordReset: false`) until the server sends emails.
 - Translated errors: credentials (`invalid_credentials`), attempt limit (`rate_limited`, with `retryAfter`), sign-up rejected (`sign_up_failed`), origin not allowed or offline (`auth_unavailable`).
 
-The Better Auth server must include the app's origin in `trustedOrigins` (or be served on the same origin). In development the proxy handles it: see wx-angular-example's [development guide](../../wx-angular-example/docs/development.md).
+The Better Auth server must include the app's origin in `trustedOrigins` (or be served on the same origin). In development the proxy handles it: see the reference frontend's [development guide](https://github.com/wixet-com/wernyx-starter/blob/main/reference/frontend/docs/development.md#trusted-origins).
 
 ## Another provider
 

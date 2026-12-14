@@ -6,12 +6,12 @@ import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from './api-error';
 import { provideApiCredentials, type ApiCredentials } from './credentials';
-import { provideWixetApi } from './provide-api';
+import { provideWxApi } from './provide-api';
 
 function setup(options: { baseUrl?: string; credentials?: ApiCredentials } = {}) {
   TestBed.configureTestingModule({
     providers: [
-      provideWixetApi({ baseUrl: options.baseUrl }),
+      provideWxApi({ baseUrl: options.baseUrl }),
       provideHttpClientTesting(),
       ...(options.credentials ? [provideApiCredentials(() => options.credentials!)] : []),
     ],
@@ -185,9 +185,9 @@ describe('API interceptor', () => {
   });
 
   it('rejects configurations that would leak data', () => {
-    expect(() => provideWixetApi({ baseUrl: 'https://user:pass@api.example.com' })).toThrow(
+    expect(() => provideWxApi({ baseUrl: 'https://user:pass@api.example.com' })).toThrow(
       /credentials/,
     );
-    expect(() => provideWixetApi({ prefix: 'api' })).toThrow(/prefix/);
+    expect(() => provideWxApi({ prefix: 'api' })).toThrow(/prefix/);
   });
 });

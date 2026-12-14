@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AuthAdapter } from './adapter';
-import { WixetAuth, provideWixetAuth } from './auth';
+import { WxAuthSession, provideWxAuthSession } from './auth';
 import { authGuard, guestGuard, provideAuthNavigation, safeReturnUrl } from './guards';
 
 const adapter = (signedIn: boolean): AuthAdapter => ({
@@ -27,7 +27,7 @@ class Page {}
 async function navigate(url: string, signedIn: boolean): Promise<string> {
   TestBed.configureTestingModule({
     providers: [
-      provideWixetAuth(() => ({ adapter: adapter(signedIn) })),
+      provideWxAuthSession(() => ({ adapter: adapter(signedIn) })),
       provideRouter([
         { path: 'login', canMatch: [guestGuard('/products')], component: Page },
         { path: '', canMatch: [authGuard()], children: [{ path: '**', component: Page }] },
@@ -70,7 +70,7 @@ describe('navigation on identity change', () => {
     let signedIn = false;
     TestBed.configureTestingModule({
       providers: [
-        provideWixetAuth(() => ({
+        provideWxAuthSession(() => ({
           adapter: {
             ...adapter(false),
             session: async () => ({
@@ -95,7 +95,7 @@ describe('navigation on identity change', () => {
       ],
     });
     const router = TestBed.inject(Router);
-    const auth = TestBed.inject(WixetAuth);
+    const auth = TestBed.inject(WxAuthSession);
     const settle = (url: string) =>
       vi.waitFor(() => {
         TestBed.tick();

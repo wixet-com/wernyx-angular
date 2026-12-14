@@ -11,7 +11,7 @@
 ## Decision
 
 1. **The session belongs to the provider**, in its HttpOnly cookie. The application never sees passwords after submitting them nor any long-lived secret.
-2. **The API token is short-lived and kept in memory only** (`WixetAuth`): never in `localStorage`, `sessionStorage`, cookies set by the app, or logs. It is renewed 30 seconds before it expires, and concurrent requests share one renewal.
+2. **The API token is short-lived and kept in memory only** (`WxAuthSession`): never in `localStorage`, `sessionStorage`, cookies set by the app, or logs. It is renewed 30 seconds before it expires, and concurrent requests share one renewal.
 3. **The token is only sent to API URLs** (the `/api` prefix that the generated client uses). Any other request leaves without it.
 4. **A `401` triggers one renewal and one retry**; if it still fails, the session is checked again, and only if the token belonged to the current identity.
 5. **Better Auth signs with EdDSA/Ed25519**, the `better-auth-jwt` preset of `wx-api`.

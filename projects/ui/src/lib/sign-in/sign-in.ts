@@ -101,7 +101,7 @@ const NOTICE_AFTER: Partial<Record<Screen, MessageKey>> = {
  * and password recovery. All the logic is here and on the server; the app only provides the
  * look (usually inside <wx-auth-layout>) and wires the WX_AUTH port:
  *
- *   providers: [provideWixetAuth(), provideWxAuth(() => inject(WixetAuth))]
+ *   providers: [provideWxAuthSession(), provideWxAuth(() => inject(WxAuthSession))]
  *
  *   <wx-auth-layout product="console">
  *     <wx-sign-in (signedIn)="…" />

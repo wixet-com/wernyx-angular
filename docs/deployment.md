@@ -1,10 +1,10 @@
 # Deploying an app
 
-What a production deployment of an app built on this base needs around the build: one origin for the app, the API and the sign-in provider, HTTP caching that never serves a stale shell or another user's data, and security headers. The example uses nginx; any server or CDN with the same rules works.
+What a production deployment of an app built on this base needs around the build: one origin for the app, the API and the sign-in provider, HTTP caching that never serves a stale shell or another user's data, and security headers. The reference app uses nginx; any server or CDN with the same rules works.
 
 ## 1. One origin
 
-The browser talks to a single origin, as in development (wx-angular-example's [`docs/development.md`](../../wx-angular-example/docs/development.md)):
+The browser talks to a single origin, as in development (the reference frontend's [`docs/development.md`](https://github.com/wixet-com/wernyx-starter/blob/main/reference/frontend/docs/development.md)):
 
 | Path      | Target                                    |
 | --------- | ----------------------------------------- |
@@ -12,7 +12,7 @@ The browser talks to a single origin, as in development (wx-angular-example's [`
 | `/api/*`  | The wx-api API, without the `/api` prefix |
 | `/auth/*` | Better Auth, at `/api/auth/*`             |
 
-No CORS is needed, the session cookie stays first-party, and the default `provideWixetApi()` works unchanged. If the API lives on another origin, pass `baseUrl` and configure CORS in wx-api instead.
+No CORS is needed, the session cookie stays first-party, and the default `provideWxApi()` works unchanged. If the API lives on another origin, pass `baseUrl` and configure CORS in wx-api instead.
 
 Better Auth in production: the app's origin in `trustedOrigins`, `issuer`/`audience` with the real URL, and `Secure` cookies (`SameSite=Lax`).
 
@@ -31,7 +31,7 @@ Two rules around deployments:
 - **A missing asset is a `404`, never `index.html`.** Otherwise a tab still on the previous build gets HTML for a `.js` file. With a `404`, `reloadOnStaleBuild()` (from `@wernyx/ui`, registered with `withNavigationErrorHandler`) loads the page again with the new build. It reloads at most once every 10 s.
 - **Keep the previous build's hashed files for a while** (a few days) by adding the new files next to them rather than replacing the directory. Open tabs keep working until they navigate; the reload above covers whatever was pruned.
 
-In the browser, the API data cache is TanStack Query's, in memory only: nothing is stored on disk. It is cleared before another identity is published (`onIdentityChange: injectApiCacheReset()`), and `WixetAuth` tells the app's other tabs to check the session at once (`crossTab`, a `BroadcastChannel` named `wixet-auth`). Two apps on the same origin with different sessions need different `crossTab` names.
+In the browser, the API data cache is TanStack Query's, in memory only: nothing is stored on disk. It is cleared before another identity is published (`onIdentityChange: injectApiCacheReset()`), and `WxAuthSession` tells the app's other tabs to check the session at once (`crossTab`, a `BroadcastChannel` named `wx-auth`). Two apps on the same origin with different sessions need different `crossTab` names.
 
 ## 3. Security headers
 
@@ -43,7 +43,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 ```
 
 - `style-src 'unsafe-inline'`: Angular adds component styles as `<style>` elements at runtime. Removing it requires a per-request nonce (`ngCspNonce`).
-- `script-src 'self'`: the theme script is a file (`boot.js`) for this reason. By default the production build also inlines the critical CSS and loads the full stylesheet as `media="print"` with a small inline `<script>` that switches it on; the policy blocks that script and the page keeps only the critical CSS. The example turns the inlining off (`"optimization": { "styles": { "inlineCritical": false } }` in `angular.json`); do the same, or allow that script's hash.
+- `script-src 'self'`: the theme script is a file (`boot.js`) for this reason. By default the production build also inlines the critical CSS and loads the full stylesheet as `media="print"` with a small inline `<script>` that switches it on; the policy blocks that script and the page keeps only the critical CSS. The reference app turns the inlining off (`"optimization": { "styles": { "inlineCritical": false } }` in `angular.json`); do the same, or allow that script's hash.
 - `connect-src`: add the API origin if it is not the same (`baseUrl`), and Sentry's ingest host (for example `https://*.ingest.sentry.io`) unless the app sends its events through a same-origin `tunnel` ([monitoring.md](monitoring.md#content-security-policy-and-ad-blockers)).
 - Fonts or images from other origins need their own entries.
 

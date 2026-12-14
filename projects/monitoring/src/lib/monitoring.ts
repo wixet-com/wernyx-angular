@@ -42,7 +42,7 @@ export interface ErrorReport {
 
 /**
  * Port to an error monitoring service. The app writes the adapter for its provider, so the library
- * never depends on an SDK (an example for Sentry: apps/example/src/app/sentry-reporter.ts).
+ * never depends on an SDK (an example for Sentry: reference/frontend/src/app/sentry-reporter.ts in wernyx-starter).
  */
 export interface ErrorReporter {
   capture(report: ErrorReport): void;

@@ -2,9 +2,7 @@
 # wernyx-starter's reference frontend against that build, so a library change cannot break the
 # reference app unnoticed. The reference's end-to-end suite runs in wernyx-starter's CI.
 #
-# `WX_STARTER_REF` selects wernyx-starter's branch or tag (default `main`). While that repository
-# is private, create the secret `WX_STARTER_TOKEN` with read access to it (a fine-grained token
-# with "Contents: read"); for a public one the default token is enough.
+# `WX_STARTER_REF` selects wernyx-starter's branch or tag (default `main`).
 name: CI
 
 on:
@@ -22,7 +20,7 @@ concurrency:
 
 jobs:
   check:
-    name: typecheck, tests, builds and authorship
+    name: pnpm check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,7 +45,6 @@ jobs:
         with:
           repository: wixet-com/wernyx-starter
           ref: ${{ vars.WX_STARTER_REF || 'main' }}
-          token: ${{ secrets.WX_STARTER_TOKEN || github.token }}
           path: starter
       # Where `./dev prepare` puts wx-angular: the reference frontend installs the libraries from
       # `.wixet/wx-angular/dist`.

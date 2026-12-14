@@ -1,6 +1,18 @@
-# wx-angular
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)"
+            srcset="https://raw.githubusercontent.com/wixet-com/wernyx/main/assets/icon-dark.svg">
+    <source media="(prefers-color-scheme: light)"
+            srcset="https://raw.githubusercontent.com/wixet-com/wernyx/main/assets/icon-light.svg">
+    <img alt="Wernyx"
+         src="https://raw.githubusercontent.com/wixet-com/wernyx/main/assets/icon-light.svg"
+         width="120">
+  </picture>
+</p>
 
-Base for Angular frontends on top of APIs built with wx-api, part of [Wernyx](https://github.com/wixet-com/wernyx). It is to the frontend what wx-api is to the backend: four reusable libraries. The reference app that uses them, against a reference backend on wx-api, lives in [wernyx-starter](https://github.com/wixet-com/wernyx-starter) (`reference/frontend`).
+<h1 align="center">wernyx-angular</h1>
+
+Base for Angular frontends on top of APIs built with [wx-api](https://github.com/wixet-com/wernyx), part of [Wernyx](https://github.com/wixet-com/wernyx). It is to the frontend what wx-api is to the backend: four reusable libraries. The reference app that uses them, against a reference backend on wx-api, lives in [wernyx-starter](https://github.com/wixet-com/wernyx-starter) (`reference/frontend`).
 
 | Project               | Package                                  | What it is                                                                                                                                                                                                                |
 | --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,7 +34,7 @@ wx-api OpenAPI ──orval──▶ injectListProducts and models
 
 ## Getting started
 
-Requirements: Node 22+ and pnpm 11.
+Requirements: Node 22.22.3+ or 24.15+, and pnpm 11. Apps that use the libraries need Angular 22.2 or later.
 
 ```sh
 pnpm install
@@ -53,7 +65,7 @@ pnpm check          # format, types, tests, builds, packaging, Storybook and aut
 
 ## Using it in another app
 
-Until they are published, an app installs them from a wx-angular checkout next to it, built with `pnpm build:libs`: `"@wernyx/ui": "file:../wx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). Applications created with wernyx-starter's `new-app` already do it, from the checkout in `.wixet/wx-angular`, and this repository's CI checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
+Until they are published, an app installs them from a checkout. Clone this repository as `wx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wx-angular`) and build it with `pnpm build:libs`, then install `"@wernyx/ui": "file:../wx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). Applications created with wernyx-starter's `new-app` already do it, from the checkout in `.wixet/wx-angular`, and this repository's CI checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
 
 ## Status
 

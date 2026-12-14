@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Angular components (signals, Tailwind, WCAG AA): forms, dialogs, tables, charts, i18n and themes",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wixet-com/wernyx-angular.git",
+    "directory": "projects/ui"
+  },
+  "homepage": "https://github.com/wixet-com/wernyx-angular#readme",
+  "bugs": {
+    "url": "https://github.com/wixet-com/wernyx-angular/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

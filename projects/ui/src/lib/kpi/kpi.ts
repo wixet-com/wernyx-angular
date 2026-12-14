@@ -25,7 +25,7 @@ import { WxSkeletonDirective } from '../skeleton/skeleton';
  *   ("4 h 12 min", "97.2 %"). null = no data (—).
  * - The change has an arrow and a sign besides the color (never color alone).
  *   `positive="down"` when going down is good (errors, latency, cost).
- * - Only real figures from the API (rule 10): if there is no previous period, no `delta`.
+ * - Only real figures from the API (design-system.md, "Every visible value is real"): if there is no previous period, no `delta`.
  */
 @Component({
   selector: 'wx-kpi',

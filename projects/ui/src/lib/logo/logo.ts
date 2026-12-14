@@ -1,7 +1,7 @@
 import { Component, booleanAttribute, input } from '@angular/core';
 
 /**
- * Wixet brand: the three dots of Cloudy's terminal on the dark
+ * Wixet brand: the three dots on the dark
  * teal, the name and, if given, the product next to it.
  *
  *   <wx-logo product="console" />   ← symbol + "Wixet console"

@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Provider-agnostic Angular session: state in signals, access token for the API and adapters (Better Auth)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wixet-com/wernyx-angular.git",
+    "directory": "projects/auth"
+  },
+  "homepage": "https://github.com/wixet-com/wernyx-angular#readme",
+  "bugs": {
+    "url": "https://github.com/wixet-com/wernyx-angular/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "peerDependencies": {

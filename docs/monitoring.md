@@ -94,9 +94,9 @@ The reference frontend's end-to-end suite checks this against the real SDK, with
 The reference app's production build writes **hidden** source maps: `.map` files that the JavaScript does not point to. Upload them with the release the build was given, then do not publish them:
 
 ```sh
-npx @sentry/cli sourcemaps inject dist/example/browser
-npx @sentry/cli sourcemaps upload --release "$RELEASE" dist/example/browser
-find dist/example/browser -name '*.map' -delete
+npx @sentry/cli sourcemaps inject dist/<app>/browser
+npx @sentry/cli sourcemaps upload --release "$RELEASE" dist/<app>/browser
+find dist/<app>/browser -name '*.map' -delete
 ```
 
 `inject` adds a debug id to each file, so do it before computing anything from their contents (checksums, uploads to a CDN).

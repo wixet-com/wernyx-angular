@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "description": "Provider-agnostic error monitoring for Angular: uncaught and reported errors, user and API context, behind a port each app connects to its provider",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wixet-com/wernyx-angular.git",
+    "directory": "projects/monitoring"
+  },
+  "homepage": "https://github.com/wixet-com/wernyx-angular#readme",
+  "bugs": {
+    "url": "https://github.com/wixet-com/wernyx-angular/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "peerDependencies": {

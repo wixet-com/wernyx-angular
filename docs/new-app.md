@@ -4,7 +4,7 @@ The usual way to start an app is `new-app` in [wernyx-starter](https://github.co
 
 ## 1. Dependencies
 
-Until the libraries are published, the app installs them from a wx-angular checkout next to it, built with `pnpm build:libs`. In the app's `package.json`:
+Until the libraries are published, the app installs them from a checkout. Clone this repository as `wx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wx-angular`) and build it with `pnpm build:libs`. In the app's `package.json`:
 
 ```json
 "dependencies": {
@@ -32,7 +32,7 @@ pnpm add -D orval tailwindcss @tailwindcss/postcss
 
 ## 2. Contract and client
 
-Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wx-api-lists openapi.json src/api/list-queries.ts` and `wx-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wernyx/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see `package.json` and `scripts/`). The generated client is versioned, so a review shows what changed in the API.
+Copy `orval.config.ts` and your API's `openapi.json`. `api:generate` runs orval and then `wx-api-lists openapi.json src/api/list-queries.ts` and `wx-api-forms openapi.json src/api/body-rules.ts` (both installed with `@wernyx/api`). Add the `api:pull`, `api:generate`, `api:check` and, if every operation should have a screen, `api:coverage` scripts (see the reference frontend's `package.json` and `scripts/api-*.mjs`). The generated client is versioned, so a review shows what changed in the API.
 
 ## 3. Configuration
 

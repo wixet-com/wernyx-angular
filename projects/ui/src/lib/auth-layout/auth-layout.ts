@@ -4,7 +4,7 @@ import { WxLanguageSwitch } from '../language-switch/language-switch';
 import { WxLogo } from '../logo/logo';
 
 /**
- * Wixet sign-in screen: the form on the left and, on desktop, the
+ * Sign-in screen: the form on the left and, on desktop, the
  * brand panel on the right. The page provides the form (and its `<h1>`); the
  * layout provides the logo, the language switch and the brand.
  *

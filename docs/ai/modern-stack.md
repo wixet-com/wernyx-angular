@@ -26,7 +26,7 @@ New code, the libraries and the reference app use the recommended techniques for
 
 ## Contracts and data
 
-- The contract is the API's OpenAPI document. The client (`injectX`, models, `list-queries.ts` and `body-rules.ts`) is generated with orval, `wx-api-lists` and `wx-api-forms` and **never edited by hand**; `pnpm api:check` fails when it is stale.
+- The contract is the API's OpenAPI document. The client (`injectX`, models, `list-queries.ts` and `body-rules.ts`) is generated with orval, `wx-api-lists` and `wx-api-forms` and **never edited by hand**; the app's `pnpm api:check` fails when it is stale.
 - TanStack Query centralizes caching, concurrency and invalidation. Its Angular adapter is called `angular-query-experimental`: it is a dependency with a risk of API changes, wrapped and tested; it is not replaced with `resource`/`httpResource` at the cost of those guarantees.
 - Everything that reaches the app from the API as an error is an `ApiError` (the interceptor guarantees it). Texts come from its stable `code`, not from `message`.
 - No runtime validation of responses: the generated types are the contract, and a strict schema would break a deployed app on a compatible backend change.

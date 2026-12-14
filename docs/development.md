@@ -17,7 +17,7 @@ Specs and Storybook import the libraries from their sources (`paths` in `tsconfi
 
 ## With wernyx-starter's reference frontend
 
-wernyx-starter takes this repository at the exact commit pinned in its `tooling/dependencies.lock`; `./dev prepare` fetches it into `.wixet/wx-angular`, from this clone when it has that commit. A library change that the reference app should show, or that changes what an app writes, is tried there before it is done:
+wernyx-starter takes this repository at the exact commit pinned in its `tooling/dependencies.lock`; `./dev prepare` fetches it into `.wixet/wx-angular`, from this clone when it has that commit (the clone must be `../wx-angular` next to wernyx-starter, or its parent folder set in `WX_LIBRARIES_DIR`). A library change that the reference app should show, or that changes what an app writes, is tried there before it is done:
 
 ```sh
 # here: commit the change (a local commit is enough, no push)

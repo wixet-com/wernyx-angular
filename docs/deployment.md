@@ -1,6 +1,6 @@
 # Deploying an app
 
-What a production deployment of an app built on this base needs around the build: one origin for the app, the API and the sign-in provider, HTTP caching that never serves a stale shell or another user's data, and security headers. The reference app uses nginx; any server or CDN with the same rules works.
+What a production deployment of an app built on this base needs around the build: one origin for the app, the API and the sign-in provider, HTTP caching that never serves a stale shell or another user's data, and security headers. The examples below use nginx; any server or CDN with the same rules works.
 
 ## 1. One origin
 

@@ -15,7 +15,7 @@ The UI library presents data and emits state changes. It does not know resources
 The application uses orval to generate an `injectX` function per operation, and `wx-api-lists` (from `@wernyx/api`) to describe what each listing accepts. `listContract` reads sorting, limits and filters from that description, and `listParams` translates `request()` into the listing parameters:
 
 ```ts
-const PRODUCTS = listContract(ListProductsQueryParams, { filters: { name: 'contains' } });
+const PRODUCTS = listContract(listProductsQuery, { filters: { name: 'contains' } });
 
 readonly table = injectDataTable<Product>({
   columns, mode: 'server', listContract: PRODUCTS,

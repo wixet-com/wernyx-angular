@@ -1,8 +1,8 @@
 {
-  "name": "wx-angular",
+  "name": "wernyx-angular",
   "version": "0.1.0",
   "private": true,
-  "description": "Reusable Angular libraries for wx-api frontends: components, decoupled authentication, the API client base and error monitoring",
+  "description": "Reusable Angular libraries for Wernyx frontends: components, decoupled authentication, the API client base and error monitoring",
   "license": "MIT",
   "type": "module",
   "scripts": {

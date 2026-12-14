@@ -58,7 +58,7 @@ betterAuthAdapter({
 ```
 
 - Session in Better Auth's HttpOnly cookie; the app sees no secrets.
-- API token from the `jwt` plugin (`/token`): EdDSA/Ed25519, Better Auth's default algorithm and wx-api's `better-auth-jwt` preset. It carries `name` and `email`, which wx-api uses to create the user on first access.
+- API token from the `jwt` plugin (`/token`): EdDSA/Ed25519, Better Auth's default algorithm and Wernyx's `better-auth-jwt` preset. It carries `name` and `email`, which Wernyx uses to create the user on first access.
 - Password recovery disabled (`passwordReset: false`) until the server sends emails.
 - Translated errors: credentials (`invalid_credentials`), attempt limit (`rate_limited`, with `retryAfter`), sign-up rejected (`sign_up_failed`), origin not allowed or offline (`auth_unavailable`).
 

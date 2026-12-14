@@ -82,7 +82,7 @@ describe('wx-api-lists', () => {
     assert.match(source, /params: \{\},/);
   });
 
-  it('fails when a list is not a wx-api ListQuery', () => {
+  it('fails when a list is not a Wernyx ListQuery', () => {
     const without = (name, schema) =>
       page.map((parameter) => (parameter.name === name ? { ...parameter, schema } : parameter));
     assert.throws(

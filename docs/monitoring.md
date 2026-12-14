@@ -39,7 +39,7 @@ provideApiErrorReporting(() => injectErrorReport()),
 - `reporter: null` reports nothing; errors are still logged to the console. Use it in development.
 - `ignore: (error) => boolean` leaves out errors you never want to see.
 - `context` adds tags and a group. `apiErrorContext` gives an `ApiError`:
-  - its tags `api.code`, `api.status` and `api.request_id` (the `x-request-id`, which finds the request in wx-api's logs);
+  - its tags `api.code`, `api.status` and `api.request_id` (the `x-request-id`, which finds the request in Wernyx's logs);
   - a group by code and status. Every `ApiError` is thrown from the interceptor and has the same stack trace, so without a group they would all be one issue.
 - `user` is read in a reactive context: signing in, out or as someone else updates it. Give an opaque id only, never an email or a name.
 

@@ -7,7 +7,7 @@ import {
 } from './api-error';
 import { apiIssueKey, type ApiIssueCode, type ApiLimitKind } from './messages';
 
-/** Server error for Signal Forms. `code` is the stable wx-api one (`length`, `email_taken`…). */
+/** Server error for Signal Forms. `code` is the stable Wernyx one (`length`, `email_taken`…). */
 export interface ServerValidationError extends ValidationError.WithOptionalFieldTree {
   readonly kind: 'server';
   readonly code: string;
@@ -61,8 +61,8 @@ export function serverErrors<T>(
 }
 
 /**
- * Body of a wx-api `PATCH`: only the top-level fields the user changed (`dirty`). A field left out keeps
- * its value on the server, and wx-api rejects `null` with `422`, so "no change" is never sent as `null`.
+ * Body of a Wernyx `PATCH`: only the top-level fields the user changed (`dirty`). A field left out keeps
+ * its value on the server, and Wernyx rejects `null` with `422`, so "no change" is never sent as `null`.
  * A changed field that is now blank is sent as is: the server's `422` then shows on that field instead of
  * the change being lost silently. `{}` means nothing changed.
  *
@@ -79,7 +79,7 @@ export function changedValues<T extends object>(form: FieldTree<T>): Partial<T> 
   return changed;
 }
 
-/** Segments of a wx-api path: `children[0].name` → `['children', 0, 'name']`. */
+/** Segments of a Wernyx path: `children[0].name` → `['children', 0, 'name']`. */
 export function fieldPath(path: string): (string | number)[] {
   const segments: (string | number)[] = [];
   for (const part of path.split('.')) {

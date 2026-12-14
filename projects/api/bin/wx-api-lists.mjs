@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Generates the description of every wx-api list (`ListQuery`) from the OpenAPI document, so
+ * Generates the description of every Wernyx list (`ListQuery`) from the OpenAPI document, so
  * `listContract` from `@wernyx/api` knows what the API accepts without a runtime schema library:
  *
  *   wx-api-lists <openapi.json> <output.ts> [--models ./model]
@@ -9,7 +9,7 @@
  * one it writes `export const <operationId>Query: ListQuery<<OperationId>Params> = {…}`, typed with the
  * parameters type orval generates, so the compiler checks one against the other.
  *
- * It fails (exit 1) when a list does not have the shape of a wx-api `ListQuery`: better at generation
+ * It fails (exit 1) when a list does not have the shape of a Wernyx `ListQuery`: better at generation
  * time than a table that asks for something the API rejects.
  */
 import { realpathSync } from 'node:fs';

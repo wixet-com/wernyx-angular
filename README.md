@@ -12,17 +12,17 @@
 
 <h1 align="center">wernyx-angular</h1>
 
-Base for Angular frontends on top of APIs built with [wx-api](https://github.com/wixet-com/wernyx), part of [Wernyx](https://github.com/wixet-com/wernyx). It is to the frontend what wx-api is to the backend: four reusable libraries. The reference app that uses them, against a reference backend on wx-api, lives in [wernyx-starter](https://github.com/wixet-com/wernyx-starter) (`reference/frontend`).
+Base for Angular frontends on top of APIs built with [Wernyx](https://github.com/wixet-com/wernyx), and its Angular part. It is to the frontend what the `wernyx` crate is to the backend: four reusable libraries. The reference app that uses them, against a reference backend on `wernyx`, lives in [wernyx-starter](https://github.com/wixet-com/wernyx-starter) (`reference/frontend`).
 
 | Project               | Package                                  | What it is                                                                                                                                                                                                                |
 | --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `projects/ui`         | `@wernyx/ui` (+ `/data-table`, `/chart`) | Design system: Angular components with Tailwind 4, `--ui-*` tokens, light/dark themes, typed i18n and icons. Knows nothing about APIs or sign-in providers.                                                               |
-| `projects/api`        | `@wernyx/api`                            | What every wx-api API has in common: interceptor (base URL, token, `ApiError`), TanStack Query, cursor listing contract, the contract's body rules and server errors in Signal Forms, and error texts.                    |
+| `projects/api`        | `@wernyx/api`                            | What every Wernyx API has in common: interceptor (base URL, token, `ApiError`), TanStack Query, cursor listing contract, the contract's body rules and server errors in Signal Forms, and error texts.                    |
 | `projects/auth`       | `@wernyx/auth` (+ `/better-auth`)        | Provider-independent session (`WxAuthSession`), guards and navigation. The Better Auth adapter is a separate entry point.                                                                                                 |
 | `projects/monitoring` | `@wernyx/monitoring`                     | Error monitoring behind a port: uncaught errors, API failures the screens handle, an opaque user and the API's request id. It names no provider: the Sentry adapter is part of each app (the reference frontend has one). |
 
 ```
-wx-api OpenAPI ──orval──▶ injectListProducts and models
+Wernyx OpenAPI ──orval──▶ injectListProducts and models
                 ──wx-api-lists──▶ what each listing accepts (sort, limit, filters)
                 ──wx-api-forms──▶ basic rules of each request body (required, length, range)
                                    │
@@ -65,7 +65,7 @@ pnpm check          # format, types, tests, builds, packaging, Storybook and aut
 
 ## Using it in another app
 
-Until they are published, an app installs them from a checkout. Clone this repository as `wx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wx-angular`) and build it with `pnpm build:libs`, then install `"@wernyx/ui": "file:../wx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). Applications created with wernyx-starter's `new-app` already do it, from the checkout in `.wixet/wx-angular`, and this repository's CI checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
+Until they are published, an app installs them from a checkout. Clone this repository as `wernyx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wernyx-angular`) and build it with `pnpm build:libs`, then install `"@wernyx/ui": "file:../wernyx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). Applications created with wernyx-starter's `new-app` already do it, from the checkout in `.wernyx/wernyx-angular`, and this repository's CI checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
 
 ## Status
 

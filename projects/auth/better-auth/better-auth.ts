@@ -19,7 +19,7 @@ import {
  *
  * - The session is the HttpOnly cookie of the Better Auth server; the browser manages it and this
  *   library never reads it.
- * - The token for the API is the plugin's JWT (`GET /token`, EdDSA by default), which wx-api verifies
+ * - The token for the API is the plugin's JWT (`GET /token`, EdDSA by default), which Wernyx verifies
  *   with the JWKS. It only lives in memory, inside `WxAuthSession`.
  */
 

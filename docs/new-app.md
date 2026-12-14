@@ -4,14 +4,14 @@ The usual way to start an app is `new-app` in [wernyx-starter](https://github.co
 
 ## 1. Dependencies
 
-Until the libraries are published, the app installs them from a checkout. Clone this repository as `wx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wx-angular`) and build it with `pnpm build:libs`. In the app's `package.json`:
+Until the libraries are published, the app installs them from a checkout. Clone this repository as `wernyx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wernyx-angular`) and build it with `pnpm build:libs`. In the app's `package.json`:
 
 ```json
 "dependencies": {
-  "@wernyx/api": "file:../wx-angular/dist/api",
-  "@wernyx/auth": "file:../wx-angular/dist/auth",
-  "@wernyx/monitoring": "file:../wx-angular/dist/monitoring",
-  "@wernyx/ui": "file:../wx-angular/dist/ui"
+  "@wernyx/api": "file:../wernyx-angular/dist/api",
+  "@wernyx/auth": "file:../wernyx-angular/dist/auth",
+  "@wernyx/monitoring": "file:../wernyx-angular/dist/monitoring",
+  "@wernyx/ui": "file:../wernyx-angular/dist/ui"
 },
 "dependenciesMeta": {
   "@wernyx/api": { "injected": true },
@@ -21,7 +21,7 @@ Until the libraries are published, the app installs them from a checkout. Clone 
 }
 ```
 
-`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the reference app's `pnpm libs` does both). The lockfile does not change between builds.
+`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wernyx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the reference app's `pnpm libs` does both). The lockfile does not change between builds.
 
 ```sh
 pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts @sentry/browser
@@ -83,12 +83,12 @@ Copy `messages.spec.ts` too: it fails when the contract declares an error code w
 
 ## 7. Rules for agents
 
-wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its own. Start from this one, fill in the brackets and add the app's own rules; `CLAUDE.md` only needs `@AGENTS.md`.
+wernyx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its own. Start from this one, fill in the brackets and add the app's own rules; `CLAUDE.md` only needs `@AGENTS.md`.
 
 ```markdown
 # [App] guidelines
 
-[App] is an Angular frontend built on wx-angular (`@wernyx/ui`, `@wernyx/api`, `@wernyx/auth`, `@wernyx/monitoring`) for [API], a wx-api API. Everything in the repository (code, comments, tests, docs, commit messages) is in English; the dictionaries of other languages are product content.
+[App] is an Angular frontend built on wernyx-angular (`@wernyx/ui`, `@wernyx/api`, `@wernyx/auth`, `@wernyx/monitoring`) for [API], a Wernyx API. Everything in the repository (code, comments, tests, docs, commit messages) is in English; the dictionaries of other languages are product content.
 
 ## Authorship
 
@@ -104,7 +104,7 @@ wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its ow
 
 ## Libraries
 
-- Use the `@wernyx/*` libraries through their public API; do not copy their code into the app. What any app would need is proposed to wx-angular, not patched here.
+- Use the `@wernyx/*` libraries through their public API; do not copy their code into the app. What any app would need is proposed to wernyx-angular, not patched here.
 - The error monitoring provider's adapter belongs to the app (`sentry-reporter.ts`).
 
 ## Code
@@ -126,4 +126,4 @@ wx-angular's `AGENTS.md` is not shipped in the packages, so the app needs its ow
 - End-to-end tests: declare each expected API failure or browser error in the test that causes it; never fulfil the page itself with `page.route`.
 ```
 
-When wx-angular's rules change in a way that affects apps, this template changes with them (see its `AGENTS.md`).
+When wernyx-angular's rules change in a way that affects apps, this template changes with them (see its `AGENTS.md`).

@@ -10,7 +10,7 @@ The UI library presents data and emits state changes. It does not know resources
 4. The table does not download or filter all the rows of a paginated API in memory. The server applies authorization and filters **before** sorting and limiting.
 5. Decide the filter options in server mode: they cannot be inferred from a partial page as if it held the whole set.
 
-### With wx-api: orval + `@wernyx/api`
+### With Wernyx: orval + `@wernyx/api`
 
 The application uses orval to generate an `injectX` function per operation, and `wx-api-lists` (from `@wernyx/api`) to describe what each listing accepts. `listContract` reads sorting, limits and filters from that description, and `listParams` translates `request()` into the listing parameters:
 
@@ -27,7 +27,7 @@ readonly products = injectListProducts(() => listParams(this.table.request(), PR
 
 Those imports live in the application, **not in UI**: `listContract` is a structural port. Full example in [`src/app/products/products-page.ts`](https://github.com/wixet-com/wernyx-starter/blob/main/reference/frontend/src/app/products/products-page.ts) of wernyx-starter's reference frontend.
 
-The contract limits sorting, filters, page sizes and the length of text filters (wx-api answers `422` to a search shorter than the schema's `minLength`), and uses cursor pagination. Do not silently translate range or partial-search filters into equality: the client must respect the contract that is actually supported.
+The contract limits sorting, filters, page sizes and the length of text filters (Wernyx answers `422` to a search shorter than the schema's `minLength`), and uses cursor pagination. Do not silently translate range or partial-search filters into equality: the client must respect the contract that is actually supported.
 
 The table state does not authorize rows or replace server permissions. If there is a session, the application connects its identity to the data client and clears/cancels the cache on transitions (`onIdentityChange: injectApiCacheReset()`); hiding UI actions does not protect the API.
 

@@ -6,7 +6,7 @@
 
 ## Context
 
-The libraries were brought over from an earlier project written in Spanish: comments, guides, test names and error texts. `wx-api`, the backend this repository is the counterpart of, writes everything in English ([its record 0003](https://github.com/wixet-com/wernyx/blob/main/crates/wx-api/docs/decisions/0003-english-texts.md)), and its error `message` texts already arrive in English. Mixing both languages across the stack would make the base harder to adopt and to read next to the backend.
+The libraries were brought over from an earlier project written in Spanish: comments, guides, test names and error texts. `wernyx`, the backend this repository is the counterpart of, writes everything in English ([its record 0003](https://github.com/wixet-com/wernyx/blob/main/crates/wernyx/docs/decisions/0003-english-texts.md)), and its error `message` texts already arrive in English. Mixing both languages across the stack would make the base harder to adopt and to read next to the backend.
 
 ## Decision
 
@@ -18,7 +18,7 @@ The libraries were brought over from an earlier project written in Spanish: comm
 
 | Alternative                                         | Why not                                                                 |
 | --------------------------------------------------- | ----------------------------------------------------------------------- |
-| Keep Spanish                                        | Inconsistent with `wx-api`; hinders adoption and external contributions |
+| Keep Spanish                                        | Inconsistent with `wernyx`; hinders adoption and external contributions |
 | Translate only the code, leave the guides for later | Leaves the repository in two languages in the meantime                  |
 | Drop the Spanish dictionaries                       | Spanish is a supported product language, not a documentation choice     |
 

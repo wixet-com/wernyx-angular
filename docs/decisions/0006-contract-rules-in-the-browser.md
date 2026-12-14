@@ -15,9 +15,9 @@ Most of those mistakes are trivial: an empty required field, a value over `maxLe
 
 1. **`wx-api-forms`, a bin of `@wernyx/api`, generates the basic rules of every JSON request body** from the OpenAPI document: `export const productCreateRequestRules: BodyRules<ProductCreateRequest> = {…}`. It keeps only `required`, `minLength`/`maxLength`, `format: email` and `minimum`/`maximum`; a body it cannot describe is skipped with a warning. `BodyRules<T>` is a mapped type over the model orval generates, so a missing field or a rule of the wrong kind fails to compile, and `pnpm api:check` fails when the file is stale.
 2. **`bodyRules(path, rules)` applies them as Signal Forms validators** (`required`, `requiredError`, `minLengthError`, `maxLengthError`, `minError`, `maxError`, `emailError`). The form is not sent while they fail.
-3. **The browser is never stricter than wx-api.** Strings are measured after trimming the surrounding whitespace, in characters rather than UTF-16 units; the email check is a loose shape (`x@y`). A value these checks accept may still be rejected by the server.
+3. **The browser is never stricter than Wernyx.** Strings are measured after trimming the surrounding whitespace, in characters rather than UTF-16 units; the email check is a loose shape (`x@y`). A value these checks accept may still be rejected by the server.
 4. **The server stays the authority.** Its `422` still goes to each field with `serverErrors`; anything the browser does not check (cross-field rules, uniqueness, enum values, nested bodies) is only validated there.
-5. **Errors checked in the browser say the limit** ("At most 100 characters."), through `fieldIssueText` and the `api.limits` texts. Server `length` and `range` issues say it too, from the `params` wx-api sends with them.
+5. **Errors checked in the browser say the limit** ("At most 100 characters."), through `fieldIssueText` and the `api.limits` texts. Server `length` and `range` issues say it too, from the `params` Wernyx sends with them.
 
 Responses are still never validated at runtime, and there is still no zod (points 1, 2 and 4 of 0005 stand).
 

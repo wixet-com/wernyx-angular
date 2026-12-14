@@ -133,7 +133,7 @@ protected readonly orders = injectDataTable({
   table requests nothing: `orders.request()` (sorting, filters, page/cursor) goes into the query key of
   an `injectX` (recipe in [data-access.md](data-access.md#table-with-server-data)). In this
   mode the options of list filters are mandatory.
-- To connect the contract of a wx-api listing, pass `listContract: listContract(listXQuery, { filters })`
+- To connect the contract of a Wernyx listing, pass `listContract: listContract(listXQuery, { filters })`
   from `@wernyx/api` in the application (the description `wx-api-lists` generates). It is a structural port: the UI
   does not import `@wernyx/api`. It limits sorting to allowed keys, disables
   multi-sort and caps page sizes at the maximum. It takes the default sorting and size from

@@ -12,15 +12,18 @@ test('the optimized consumer keeps SVG registration, series and Spanish locale',
   const directory = resolve('dist/ui/fesm2022');
   const setup = (await readdir(directory)).find((file) => /echarts-setup.*\.mjs$/.test(file));
   assert.ok(setup, 'build UI before checking its packaging');
-  const entry = '\0wixet-chart-consumer';
+  const entry = '\0wernyx-chart-consumer';
   const result = await build({
     configFile: false,
     logLevel: 'silent',
     plugins: [
       {
-        name: 'wixet-chart-consumer',
+        name: 'wernyx-chart-consumer',
         resolveId(id) {
-          if (id === 'virtual:wixet-chart-consumer' || id.endsWith('/virtual:wixet-chart-consumer'))
+          if (
+            id === 'virtual:wernyx-chart-consumer' ||
+            id.endsWith('/virtual:wernyx-chart-consumer')
+          )
             return entry;
         },
         load(id) {
@@ -33,7 +36,7 @@ test('the optimized consumer keeps SVG registration, series and Spanish locale',
       write: false,
       minify: false,
       target: 'es2022',
-      lib: { entry: 'virtual:wixet-chart-consumer', formats: ['es'], fileName: 'chart-consumer' },
+      lib: { entry: 'virtual:wernyx-chart-consumer', formats: ['es'], fileName: 'chart-consumer' },
       rolldownOptions: { output: { codeSplitting: false } },
     },
   });

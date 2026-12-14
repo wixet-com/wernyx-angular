@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-/** Problem with a field in a wx-api `422 validation_error`. `code` is stable (`length`, `range`…). */
-/** Limits of a broken `length` or `range` rule, as wx-api sends them in `ValidationIssue.params`. */
+/** Problem with a field in a Wernyx `422 validation_error`. `code` is stable (`length`, `range`…). */
+/** Limits of a broken `length` or `range` rule, as Wernyx sends them in `ValidationIssue.params`. */
 export interface ApiIssueParams {
   readonly min?: number;
   readonly max?: number;
@@ -23,7 +23,7 @@ export interface ApiValidationIssue {
 const ISSUE_PARAMS = ['min', 'max', 'equal', 'exclusive_min', 'exclusive_max'] as const;
 
 /**
- * Common wx-api error format: `{ code, message, errors? }`.
+ * Common Wernyx error format: `{ code, message, errors? }`.
  *
  * - `code` is stable and part of the contract (`not_found`, `email_taken`…): it drives decisions and
  *   picks the translated text. `message` is a fixed English text, for logging or as a last resort.
@@ -36,7 +36,7 @@ export interface ApiErrorBody {
   readonly errors?: Readonly<Record<string, readonly ApiValidationIssue[]>> | null;
 }
 
-/** Codes added by the client when there is no response in the wx-api format. */
+/** Codes added by the client when there is no response in the Wernyx format. */
 export const CLIENT_ERROR_CODES = {
   /** No response: network down, CORS or request cancelled by the browser. */
   network: 'network_error',

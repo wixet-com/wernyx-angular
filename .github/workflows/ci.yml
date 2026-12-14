@@ -2,7 +2,7 @@
 # wernyx-starter's reference frontend against that build, so a library change cannot break the
 # reference app unnoticed. The reference's end-to-end suite runs in wernyx-starter's CI.
 #
-# `WX_STARTER_REF` selects wernyx-starter's branch or tag (default `main`).
+# `WERNYX_STARTER_REF` selects wernyx-starter's branch or tag (default `main`).
 name: CI
 
 on:
@@ -44,13 +44,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: wixet-com/wernyx-starter
-          ref: ${{ vars.WX_STARTER_REF || 'main' }}
+          ref: ${{ vars.WERNYX_STARTER_REF || 'main' }}
           path: starter
-      # Where `./dev prepare` puts wx-angular: the reference frontend installs the libraries from
-      # `.wixet/wx-angular/dist`.
+      # Where `./dev prepare` puts wernyx-angular: the reference frontend installs the libraries from
+      # `.wernyx/wernyx-angular/dist`.
       - uses: actions/checkout@v7
         with:
-          path: starter/.wixet/wx-angular
+          path: starter/.wernyx/wernyx-angular
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: starter/reference/frontend/package.json
@@ -59,10 +59,10 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: |
-            starter/.wixet/wx-angular/pnpm-lock.yaml
+            starter/.wernyx/wernyx-angular/pnpm-lock.yaml
             starter/reference/frontend/pnpm-lock.yaml
       - name: Build the libraries
-        working-directory: starter/.wixet/wx-angular
+        working-directory: starter/.wernyx/wernyx-angular
         run: pnpm install --frozen-lockfile && pnpm build:libs
       # Not the reference's whole `pnpm check`: its authorship and format checks are about
       # wernyx-starter's history and files, which this change does not touch.

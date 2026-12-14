@@ -60,7 +60,7 @@ export type BodyRules<T extends object> = { readonly [K in keyof T & string]-?: 
  * numeric range and email shape. The server stays the authority: anything else, or anything these
  * checks let through, still comes back as a `422` that `serverErrors` puts on the field.
  *
- * The checks are never stricter than wx-api: strings are measured after trimming the surrounding
+ * The checks are never stricter than Wernyx: strings are measured after trimming the surrounding
  * whitespace and counted in characters, not UTF-16 units.
  *
  *   protected readonly form = form(this.model, (path) => bodyRules(path, productCreateRequestRules));

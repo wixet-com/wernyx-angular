@@ -138,7 +138,7 @@ describe('API interceptor', () => {
     expect(credentials.unauthorized).toHaveBeenCalledWith('old');
   });
 
-  it('converts the wx-api error format, with the problems per field', async () => {
+  it('converts the Wernyx error format, with the problems per field', async () => {
     const { http, backend } = setup();
     const response = firstValueFrom(http.post('/api/products', {}));
     backend.expectOne('/api/products').flush(

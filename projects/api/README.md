@@ -1,6 +1,6 @@
 # @wernyx/api
 
-What every frontend of a [wx-api](https://github.com/wixet-com/wernyx) API has in common, on top of the client orval generates: an interceptor for the base URL, the Bearer token and typed `ApiError`s, TanStack Query, cursor listings described by the contract, the contract's body rules and the server's validation errors in Signal Forms, and error texts. Its bins `wx-api-lists` and `wx-api-forms` generate typed code from the OpenAPI document.
+What every frontend of a [Wernyx](https://github.com/wixet-com/wernyx) API has in common, on top of the client orval generates: an interceptor for the base URL, the Bearer token and typed `ApiError`s, TanStack Query, cursor listings described by the contract, the contract's body rules and the server's validation errors in Signal Forms, and error texts. Its bins `wx-api-lists` and `wx-api-forms` generate typed code from the OpenAPI document.
 
 Part of [wernyx-angular](https://github.com/wixet-com/wernyx-angular), the Angular libraries of [Wernyx](https://github.com/wixet-com/wernyx).
 

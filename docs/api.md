@@ -58,7 +58,7 @@ readonly summary = injectAccountSummary();      // summary.data(), isPending(), 
 
 ### Cursor listings
 
-wx-api paginates with a cursor (`limit`, `after`, `sort`, `direction` and filters). `listContract` reads what the listing accepts from the generated description; declaring a filter that does not exist does not compile (and fails at startup from plain JavaScript):
+Wernyx paginates with a cursor (`limit`, `after`, `sort`, `direction` and filters). `listContract` reads what the listing accepts from the generated description; declaring a filter that does not exist does not compile (and fails at startup from plain JavaScript):
 
 ```ts
 import { listProductsQuery } from './api/list-queries';
@@ -95,16 +95,16 @@ save() {
 }
 ```
 
-- The browser checks the contract's basic rules before sending: `form(model, (path) => bodyRules(path, productCreateRequestRules))`. It covers a required or blank string, length, numeric range and email shape, never stricter than wx-api (strings are trimmed and counted in characters). Do not copy limits into Angular validators by hand: the rules are generated ([decision 0006](decisions/0006-contract-rules-in-the-browser.md)).
+- The browser checks the contract's basic rules before sending: `form(model, (path) => bodyRules(path, productCreateRequestRules))`. It covers a required or blank string, length, numeric range and email shape, never stricter than Wernyx (strings are trimmed and counted in characters). Do not copy limits into Angular validators by hand: the rules are generated ([decision 0006](decisions/0006-contract-rules-in-the-browser.md)).
 - The server stays the authority: whatever the browser does not check (uniqueness, cross-field rules, enums, nested bodies) comes back as a `422` that `serverErrors` puts on the field.
-- Editing sends a `PATCH` with the changed fields only: `changedValues(form)` (a field left out keeps its value; wx-api rejects `null`). Use the update body's rules (`productUpdateRequestRules`): a cleared field is then reported in the browser; `{}` means nothing to send.
+- Editing sends a `PATCH` with the changed fields only: `changedValues(form)` (a field left out keeps its value; Wernyx rejects `null`). Use the update body's rules (`productUpdateRequestRules`): a cleared field is then reported in the browser; `{}` means nothing to send.
 - `serverErrors` puts each problem of a `422 validation_error` on its field (`name`, `child.name`, `children[0].name`); anything that is not about a field (`404`, `409`…) goes to the root form. An error that is not an `ApiError` is rethrown.
 - `fieldIssueKey(error)` gives the common text key (`api.issues.length`, `required`, `range`, `email`, `url`) for a server error or an Angular validator. `fieldIssueText(error)` also gives the limit of a length or range checked in the browser (`api.limits.maxLength` with `{ max: 100 }` → "At most 100 characters."); the reference app uses it in `injectFieldError()`.
 - After writing, invalidate whatever depends on the change: `queryClient.invalidateQueries({ queryKey: getListProductsQueryKey() })`. When several queries depend on it (both product listings and the account summary in the reference app), gather them in one function, like `injectProductsChanged()` in the reference frontend's [`src/app/products/product-cache.ts`](https://github.com/wixet-com/wernyx-starter/blob/main/reference/frontend/src/app/products/product-cache.ts).
 
 ## 5. Error texts
 
-`API_EN`/`API_ES` bring the texts for wx-api's common codes. They are merged with the app's:
+`API_EN`/`API_ES` bring the texts for Wernyx's common codes. They are merged with the app's:
 
 ```ts
 export const APP_EN = { ...WX_EN, ...API_EN, products: { … } };

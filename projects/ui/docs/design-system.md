@@ -1,8 +1,8 @@
 # Design system
 
-**Direction:** a dashboard in the style of [Taiga UI](https://taiga-ui.dev) with the palette of
-[wixet.com](https://wixet.com). Sober, dense, precise. The brand shows in the colour of the
-action, in the logo and in the sign-in, not in decoration.
+The default Wernyx theme pairs charcoal surfaces with a restrained orange accent. Thin
+borders and compact controls define the layout, with orange reserved for primary actions,
+active navigation, focus and brand details.
 
 ## Before writing HTML
 
@@ -14,9 +14,9 @@ action, in the logo and in the sign-in, not in decoration.
 
 ## Tokens
 
-Defined in `styles/themes.css` (two levels: palette `--wx-*` → semantic `--ui-*`)
-and exposed as utilities in `styles/ui.css`. An app of another brand changes it by redefining the
-`--wx-*` (or whichever `--ui-*` it wants) in its own stylesheet, after importing `ui.css`.
+The Wernyx palette lives in `styles/themes.css`. It includes orange (`#FE6503`, `#BE3E00`),
+charcoal (`#212D36`, `#1A222A`), the dark canvas (`#111820`) and white (`#FFFFFF`).
+Components use the semantic `--ui-*` tokens, which `styles/ui.css` exposes as Tailwind utilities.
 
 | Use                  | Utility                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------- |
@@ -28,13 +28,48 @@ and exposed as utilities in `styles/ui.css`. An app of another brand changes it 
 | Action tint ("flat") | `bg-primary-soft`, `hover:bg-primary-soft-hover`, `text-primary`                    |
 | States               | `text-{info,success,warning,danger}` + background `bg-*-soft`                       |
 | Chart series         | `--ui-chart-1…8` (applied by `wx-chart`); custom legend swatches `bg-chart-1…`      |
-| Focus                | `focus-visible:ring-3 focus-visible:ring-focus/30` (controls: `ring-primary/15`)    |
-| Radii                | `rounded-control` (10px), `rounded-card` (16px), `rounded-lg` on inner elements     |
+| Focus                | `--ui-focus` outlines keyboard focus. Utilities include `ring-focus`.               |
+| Radii                | `rounded-control` (4px) and `rounded-card` (6px)                                    |
 | Shadows              | `shadow-card` (almost none), `shadow-soft` (hover), `shadow-popup` (menus, dialogs) |
 | Typography           | Manrope (only one), `font-mono` for IDs/code; numbers with `tabular-nums`           |
 
-The palette colours (`--wx-*`) are only used directly in the brand (`wx-logo`,
-`wx-auth-layout` panel).
+## Customize an application
+
+Import the design system and put your overrides after it in the application's global stylesheet.
+Override semantic tokens in `:root` for the light theme and in `:root[data-theme='dark']` for the
+dark theme. Keep text, hover, focus and chart tokens readable against the surfaces where they appear.
+Tokens derived from the primary color, such as `--ui-primary-soft`, follow the new primary color.
+
+```css
+@import 'tailwindcss';
+@import '@wernyx/ui/styles/ui.css';
+
+:root {
+  --ui-primary: #245786;
+  --ui-primary-hover: #19446f;
+  --ui-primary-fg: #ffffff;
+  --ui-brand: #8dc7ff;
+  --ui-brand-panel: #162840;
+  --ui-radius-control: 0.375rem;
+  --ui-logo-image: url('/brand/icon-light.svg');
+}
+
+:root[data-theme='dark'] {
+  --ui-primary: #8dc7ff;
+  --ui-primary-hover: #b7dcff;
+  --ui-primary-fg: #111820;
+  --ui-logo-image: url('/brand/icon-dark.svg');
+}
+```
+
+In this example, serve the two symbols from the app's `public/brand/` directory. The logo keeps
+each symbol's aspect ratio. Set the brand name with `brand="Acme"` on `wx-logo` and
+`wx-auth-layout`, and pass a product label with `product` when needed. The sign-in layout also
+accepts translated `headline` and `features` inputs and a `wxAuthFooter` slot. Use
+`--ui-brand-panel-fg` to change the panel's text color when changing its background.
+
+The Wernyx symbols ship with the package and switch with `data-theme`. Their source is the
+[Wernyx brand assets](https://github.com/wixet-com/wernyx/tree/main/assets).
 
 ## Visual language
 

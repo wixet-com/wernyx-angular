@@ -18,17 +18,16 @@ import { WxField } from './field';
   selector: 'input[wxInput], textarea[wxInput]',
   host: {
     class:
-      'h-10 w-full rounded-control border border-border bg-surface-solid px-3.5 text-sm text-fg ' +
+      'h-10 w-full rounded-control border border-border-strong bg-surface-solid px-3.5 text-sm text-fg ' +
       // textarea has no fixed height
       '[&:is(textarea)]:h-auto [&:is(textarea)]:py-2.5 ' +
-      'placeholder:text-fg-muted/70 ' +
-      'outline-none transition-[border-color,box-shadow] duration-150 ' +
-      'hover:border-border-strong ' +
-      // Focus: primary border and a thin halo, like Taiga
+      'placeholder:text-fg-muted ' +
+      'outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg-muted ' +
+      // Focus: accent border with a subtle ring.
       'focus:border-primary focus:ring-3 focus:ring-primary/15 ' +
       'aria-invalid:border-danger aria-invalid:focus:ring-danger/15 ' +
       // readonly: the value is visible and can be copied, but it is clearly not editable
-      'read-only:bg-surface-muted read-only:text-fg-muted read-only:hover:border-border read-only:focus:ring-0 ' +
+      'read-only:bg-surface-muted read-only:text-fg-muted read-only:hover:border-border-strong read-only:focus:ring-0 ' +
       'disabled:cursor-not-allowed disabled:opacity-50',
     // Inside <wx-field>, it takes the id, description and error state from it.
     // `?.` because it can also be used on its own, without wx-field.

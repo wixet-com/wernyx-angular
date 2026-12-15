@@ -25,7 +25,7 @@ export const SignIn: Story = {
         [features]="['Upload videos directly to secure storage', 'Follow each analysis while it is processed', 'Download the results as CSV']"
       >
         <h1 class="m-0 text-2xl font-bold">Sign in</h1>
-        <p class="m-0 mt-2 text-sm text-fg-muted">Access the Wixet console.</p>
+        <p class="m-0 mt-2 text-sm text-fg-muted">Access the Wernyx console.</p>
         <form class="mt-6 grid gap-4" (submit)="$event.preventDefault()">
           <wx-field label="Email"><input wxInput type="email" autocomplete="username" /></wx-field>
           <wx-field label="Password"><input wxInput type="password" autocomplete="current-password" /></wx-field>

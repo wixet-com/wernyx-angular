@@ -19,7 +19,7 @@ import { LOCALES, LOCALE_NAMES } from '../i18n/locales';
         [attr.lang]="locale"
         [attr.aria-label]="names[locale]"
         [attr.aria-pressed]="i18n.locale() === locale"
-        class="h-7 cursor-pointer rounded-lg px-2.5 text-xs font-bold uppercase text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-3 focus-visible:ring-focus/30 aria-pressed:bg-surface-solid aria-pressed:text-heading aria-pressed:shadow-card"
+        class="h-7 cursor-pointer rounded-control border border-transparent px-2.5 text-xs font-bold uppercase text-fg-muted outline-none transition-colors hover:text-fg focus-visible:ring-3 focus-visible:ring-focus/30 aria-pressed:border-border aria-pressed:bg-surface aria-pressed:text-heading"
         (click)="i18n.setLocale(locale)"
       >
         {{ locale }}

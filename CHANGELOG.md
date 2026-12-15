@@ -17,3 +17,8 @@ Will be released as 0.1.0, the first version of the four libraries. The reasons 
 - Guides for creating an app ([docs/new-app.md](docs/new-app.md), with an `AGENTS.md` template for apps) and deploying it ([docs/deployment.md](docs/deployment.md): one origin, caching and security headers).
 - `pnpm check` (format, types, tests, package contents, builds and Storybook) and continuous integration that also checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
 - MIT license, shipped in each package. Authorship policy ([CONTRIBUTING.md](CONTRIBUTING.md)) with a `commit-msg` hook (`pnpm hooks`) and `pnpm authorship`.
+
+### Changed
+
+- `@wernyx/ui` uses the official Wernyx identity in both themes and ships the two logo variants. Set the `brand` input on `wx-logo` and `wx-auth-layout` to display an application's brand name.
+- **(breaking)** Replace overrides of the former Wixet palette (`--wx-teal-*`, `--wx-sky-*`, `--wx-mint` and `--wx-cloud`) with the corresponding `--ui-*` tokens in the [customization guide](projects/ui/docs/design-system.md#customize-an-application).

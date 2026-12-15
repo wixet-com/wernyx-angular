@@ -54,6 +54,10 @@ Styles (`styles.css`):
 
 And `public/boot.js` plus its `<script>` in `index.html`, to apply the theme and language before Angular starts.
 
+The imports apply the Wernyx identity by default. See
+[Customize an application](../projects/ui/docs/design-system.md#customize-an-application) to set
+your own colors, radii, logo or sign-in branding.
+
 ## 4. Texts
 
 `messages.ts` merges the library's texts, the API's and yours, and registers the type so a misspelled key does not compile:

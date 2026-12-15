@@ -47,7 +47,13 @@ const buttonStyles = slotVariants({
       outline: {
         root: 'border border-border bg-surface-solid text-fg hover:border-border-strong hover:bg-surface-muted',
       },
-      ghost: { root: 'text-fg-muted hover:bg-surface-muted hover:text-fg' },
+      ghost: {
+        root:
+          'text-fg-muted hover:bg-surface-muted hover:text-fg ' +
+          'aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary ' +
+          'aria-[current=page]:inset-shadow-[0_-2px_var(--ui-primary)] ' +
+          'aria-[current=page]:hover:bg-primary-soft-hover',
+      },
       danger: { root: 'bg-danger text-danger-fg hover:opacity-90' },
     },
     size: {

@@ -27,5 +27,5 @@ type Story = StoryObj<WxCard>;
 
 export const Default: Story = {};
 
-/** Hover over it: it rises with the bluish shadow of wixet.com. */
+/** The border strengthens and a small shadow appears on hover. */
 export const Interactive: Story = { args: { interactive: true } };

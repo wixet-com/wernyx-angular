@@ -1,6 +1,6 @@
 {
   "name": "@wernyx/auth",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Provider-agnostic Angular session: state in signals, access token for the API and adapters (Better Auth)",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,6 @@
 {
   "name": "wernyx-angular",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Reusable Angular libraries for Wernyx frontends: components, decoupled authentication, the API client base and error monitoring",
   "license": "MIT",

@@ -6,6 +6,8 @@ Each breaking entry is marked **(breaking)** and says how to migrate.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
 ### Added
 
 - GitHub Actions publishes new Angular releases to npm after the checks on `main` pass, using OpenID Connect.

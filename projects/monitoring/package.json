@@ -1,6 +1,6 @@
 {
   "name": "@wernyx/monitoring",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Provider-agnostic error monitoring for Angular: uncaught and reported errors, user and API context, behind a port each app connects to its provider",
   "license": "MIT",
   "repository": {

@@ -6,7 +6,13 @@ Each breaking entry is marked **(breaking)** and says how to migrate.
 
 ## [Unreleased]
 
-Will be released as 0.1.0, the first version of the four libraries. The reasons behind each design are in the [decision log](docs/decisions/README.md).
+### Added
+
+- GitHub Actions publishes new Angular releases to npm after the checks on `main` pass, using OpenID Connect.
+
+## [0.1.0]
+
+First npm release of the four libraries. The reasons behind each design are in the [decision log](docs/decisions/README.md).
 
 ### Added
 

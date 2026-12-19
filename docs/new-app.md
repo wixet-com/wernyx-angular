@@ -4,26 +4,10 @@ The usual way to start an app is `new-app` in [wernyx-starter](https://github.co
 
 ## 1. Dependencies
 
-Until the libraries are published, the app installs them from a checkout. Clone this repository as `wernyx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wernyx-angular`) and build it with `pnpm build:libs`. In the app's `package.json`:
-
-```json
-"dependencies": {
-  "@wernyx/api": "file:../wernyx-angular/dist/api",
-  "@wernyx/auth": "file:../wernyx-angular/dist/auth",
-  "@wernyx/monitoring": "file:../wernyx-angular/dist/monitoring",
-  "@wernyx/ui": "file:../wernyx-angular/dist/ui"
-},
-"dependenciesMeta": {
-  "@wernyx/api": { "injected": true },
-  "@wernyx/auth": { "injected": true },
-  "@wernyx/monitoring": { "injected": true },
-  "@wernyx/ui": { "injected": true }
-}
-```
-
-`injected` makes pnpm copy each package instead of linking it, so its Angular peers resolve to the app's `node_modules`; a link would load a second Angular from wernyx-angular's and break dependency injection. The copy does not follow the build: after `pnpm build:libs`, run `pnpm install` in the app (the reference app's `pnpm libs` does both). The lockfile does not change between builds.
+Install the packages your app uses from npm and commit the resulting lockfile:
 
 ```sh
+pnpm add -E @wernyx/api@0.1.0 @wernyx/auth@0.1.0 @wernyx/monitoring@0.1.0 @wernyx/ui@0.1.0
 pnpm add @tanstack/angular-query-experimental @tanstack/angular-table better-auth lucide echarts @sentry/browser
 pnpm add -D orval tailwindcss @tailwindcss/postcss
 ```

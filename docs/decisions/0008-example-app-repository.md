@@ -1,6 +1,7 @@
 # 0008 — The example app in its own repository, on the built packages
 
 - **Status:** accepted; the example's repository is superseded by [Wernyx decision 0019](https://github.com/wixet-com/wernyx/blob/main/crates/wernyx/docs/decisions/0019-libraries-in-one-workspace-applications-in-the-starter.md): the reference app is wernyx-starter's reference frontend (`reference/frontend`), and the `reference` CI job checks it. Paths `apps/example/…` in earlier records now refer to `reference/frontend/…` in wernyx-starter
+- **Package installation:** Since 0.1.0, the reference frontend installs published packages from npm. The library CI uses tarballs in a disposable checkout to verify unreleased changes. See the [development guide](../development.md).
 - **Date:** 2026-12-09
 - **Affected:** the repository layout (`apps/example`, `e2e/`, `scripts/api-*.mjs` move to wx-angular-example), the scripts and CI of both repositories, [development guide](../development.md), [new app guide](../new-app.md)
 

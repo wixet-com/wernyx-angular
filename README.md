@@ -65,11 +65,11 @@ pnpm check          # format, types, tests, builds, packaging, Storybook and aut
 
 ## Using it in another app
 
-Until they are published, an app installs them from a checkout. Clone this repository as `wernyx-angular` next to the app (`git clone https://github.com/wixet-com/wernyx-angular.git wernyx-angular`) and build it with `pnpm build:libs`, then install `"@wernyx/ui": "file:../wernyx-angular/dist/ui"` and so on, injected so they use the app's Angular ([docs/new-app.md](docs/new-app.md)). Applications created with wernyx-starter's `new-app` already do it, from the checkout in `.wernyx/wernyx-angular`, and this repository's CI checks wernyx-starter's reference frontend against every change ([decision 0008](docs/decisions/0008-example-app-repository.md)).
+Install the published `@wernyx/*` packages from npm. Applications created with wernyx-starter's `new-app --frontend` already declare the required packages. See the [app guide](docs/new-app.md) to add them to an existing app, and the [development guide](docs/development.md) to test a local build against the reference frontend.
 
-## Status
+## Releases
 
-Version 0.1.0, unpublished. See [CHANGELOG.md](CHANGELOG.md).
+A push to `main` publishes a new version of the four packages after CI passes. See the [release instructions](docs/development.md#release-to-npm) and [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

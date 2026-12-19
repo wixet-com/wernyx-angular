@@ -2,6 +2,7 @@
 # wernyx-starter's reference frontend against that build, so a library change cannot break the
 # reference app unnoticed. The reference's end-to-end suite runs in wernyx-starter's CI.
 #
+# `publish` releases new Angular versions after both jobs pass on main.
 # `WERNYX_STARTER_REF` selects wernyx-starter's branch or tag (default `main`).
 name: CI
 
@@ -16,7 +17,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Let a release finish even when another commit is pushed to main.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   check:
@@ -46,8 +48,7 @@ jobs:
           repository: wixet-com/wernyx-starter
           ref: ${{ vars.WERNYX_STARTER_REF || 'main' }}
           path: starter
-      # Where `./dev prepare` puts wernyx-angular: the reference frontend installs the libraries from
-      # `.wernyx/wernyx-angular/dist`.
+      # Older starter revisions still install from this checkout when WERNYX_STARTER_REF is set.
       - uses: actions/checkout@v7
         with:
           path: starter/.wernyx/wernyx-angular
@@ -69,9 +70,64 @@ jobs:
       - name: Check the reference frontend
         working-directory: starter/reference/frontend
         run: |
-          pnpm install --frozen-lockfile
+          if node -e 'process.exit(require("./package.json").dependencies["@wernyx/ui"].startsWith("file:") ? 0 : 1)'; then
+            pnpm install --frozen-lockfile
+          else
+            packages=$(mktemp -d "$RUNNER_TEMP/wernyx-packages.XXXXXX")
+            libraries="$GITHUB_WORKSPACE/starter/.wernyx/wernyx-angular"
+            npm pack --pack-destination "$packages" "$libraries/dist/ui" "$libraries/dist/api" "$libraries/dist/auth" "$libraries/dist/monitoring"
+            pnpm add "$packages"/*.tgz
+          fi
           pnpm typecheck
           pnpm api:check
           pnpm api:coverage
           pnpm test
           pnpm build
+
+  publish:
+    name: Publish new Angular packages to npm
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'wixet-com/wernyx-angular'
+    needs: [check, reference]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Find versions that still need publishing
+        id: release
+        run: node scripts/npm-release.mjs >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v6
+        if: steps.release.outputs.packages != ''
+      - name: Build and verify the release packages
+        if: steps.release.outputs.packages != ''
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:libs
+          pnpm test:pack
+      - name: Publish with npm Trusted Publishing
+        if: steps.release.outputs.packages != ''
+        env:
+          RELEASE_PACKAGES: ${{ steps.release.outputs.packages }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          read -r -a packages <<< "$RELEASE_PACKAGES"
+          for library in "${packages[@]}"; do
+            node -e '
+              const [library, version] = process.argv.slice(1);
+              const built = require("./dist/" + library + "/package.json");
+              if (built.name !== "@wernyx/" + library || built.version !== version) {
+                throw new Error("Unexpected built package for " + library);
+              }
+            ' "$library" "$RELEASE_VERSION"
+          done
+          for library in "${packages[@]}"; do
+            npm publish "./dist/$library" --access public
+          done

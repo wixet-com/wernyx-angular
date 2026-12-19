@@ -17,25 +17,34 @@ Specs and Storybook import the libraries from their sources (`paths` in `tsconfi
 
 ## With wernyx-starter's reference frontend
 
-wernyx-starter takes this repository at the exact commit pinned in its `tooling/dependencies.lock`; `./dev prepare` fetches it into `.wernyx/wernyx-angular`, from this clone when it has that commit (the clone must be `../wernyx-angular` next to wernyx-starter, or its parent folder set in `WX_LIBRARIES_DIR`). A library change that the reference app should show, or that changes what an app writes, is tried there before it is done:
+The reference frontend normally uses the npm versions pinned in its lockfile. To test a local build, pack the libraries and install the tarballs in a disposable copy of wernyx-starter:
 
 ```sh
-# here: commit the change (a local commit is enough, no push)
-git rev-parse HEAD
+# From the wernyx-angular checkout
+pnpm build:libs
+packages=$(mktemp -d)
+npm pack --pack-destination "$packages" ./dist/ui ./dist/api ./dist/auth ./dist/monitoring
 
-# in ../wernyx-starter: pin that commit in tooling/dependencies.lock, then
-./dev prepare
-cd reference/frontend
-pnpm libs        # pnpm build:libs in .wernyx/wernyx-angular, then pnpm install, which copies the new build
-pnpm check       # the reference app's types, generated client, API coverage, tests and build against it
-cd ../..
-./dev reference verify   # if the change touches sign-in, forms, listings or API errors: adds the end-to-end suite
+# From the disposable wernyx-starter checkout
+pnpm --dir reference/frontend add "$packages"/*.tgz
+pnpm --dir reference/frontend check
+./dev reference verify   # for changes to sign-in, forms, listings or API errors
 ```
 
-The reference app installs the libraries as copies (`dependenciesMeta.*.injected`), so they use its Angular and not a second one; the copy does not follow the sources, hence `pnpm libs`. Work in progress is never picked up: only the pinned commit.
+The `reference` CI job installs built tarballs in the same way. It uses wernyx-starter's `main` by default, or the branch or tag in `WERNYX_STARTER_REF`. If a library change requires app changes too, release the new library version and update the reference frontend's manifest and lockfile in wernyx-starter.
 
-If the reference app must change too (a renamed function, a new text key), that is a second change in wernyx-starter, which also pins the new commit of this repository. The `reference` job of this repository's CI (`.github/workflows/ci.yml`) checks out wernyx-starter's `main` (or `WERNYX_STARTER_REF`), builds these libraries in its `.wernyx/wernyx-angular` and runs the reference frontend's types, generated client, API coverage, tests and build against them; it fails on a change that breaks the reference app until wernyx-starter is adapted.
+## Release to npm
+
+1. Set the same new stable version in the root `package.json` and the four manifests under `projects/` for `api`, `auth`, `monitoring` and `ui`.
+2. Move the release notes from **Unreleased** to a heading for that version in `CHANGELOG.md` and run `pnpm check`.
+3. Push the release commit to `main`. Once the library and reference frontend checks pass, the `publish` job builds and verifies the packages and publishes the missing versions to npm. Pushes that keep the published version skip publication. If a release is interrupted, rerun the workflow to publish any versions still missing.
+
+### One-time npm configuration
+
+In the npm settings for each of the four packages, add a GitHub Actions **Trusted Publisher**. Use `wixet-com` as the organization, `wernyx-angular` as the repository and `ci.yml` as the workflow filename. Leave the environment empty and enable **npm publish**. Confirm the configuration with your npm account's 2FA. The workflow uses OpenID Connect to authenticate. [npm Trusted Publishing guide](https://docs.npmjs.com/trusted-publishers/)
+
+After releasing, update the exact versions and lockfiles in wernyx-starter when it is ready to consume the changes. pnpm's default release-age policy may defer an install until the release is 24 hours old.
 
 ## Generators
 
-`wx-api-lists` and `wx-api-forms` (`projects/api/bin/`) are tested with `node --test` (`pnpm test:pack`) against small contracts in their tests. Against a real contract, regenerate the reference app's client with the new build: `pnpm libs && pnpm api:check` in wernyx-starter's `reference/frontend`, as above.
+`wx-api-lists` and `wx-api-forms` (`projects/api/bin/`) are tested with `node --test` (`pnpm test:pack`) against small contracts in their tests. Against a real contract, install the built tarballs as above, then run `pnpm --dir reference/frontend api:check` in wernyx-starter.
